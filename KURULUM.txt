@@ -1,35 +1,26 @@
-RAŞİT BAŞAR — SAÇ TASARIMCISI / WEB SİTESİ
-============================================
+RAŞİT BAŞAR — SAÇ TASARIMCISI / YÜKLEME
+=======================================
 
-PAKET İÇERİĞİ
-  index.html      → müşterilerin göreceği site
-  panel.html      → size özel yönetim paneli (PIN ile korumalı)
-  *.png           → site görselleri
+PAKET: 2 DOSYA (görseller index.html içine gömülü)
+  index.html  → müşteri sitesi
+  panel.html  → yönetim paneli
 
-YAYINA ALMA (5 dakika, ücretsiz)
-  1) netlify.com/drop adresini açın
-  2) BU ZIP DOSYASINI olduğu gibi sürükleyip bırakın
-  3) 1 dakika içinde https://....netlify.app adresi hazır olur
-  (Dosyaları sürüklemek isterseniz: ZIP'i açın, içindeki 4 dosyayı bırakın.)
+YÜKLEME — 3 YOL
+A) BİLGİSAYARDAN (en kolay): app.netlify.com/drop → ZIP'i sürükle-bırak
+B) TELEFONDAN, mevcut site: app.netlify.com → siten → Deploys →
+   "Deploy manually / Drag and drop" → "Dosya seç" → ZIP
+C) TELEFONDAN, yeni site: app.netlify.com/drop → "browse to upload" → ZIP
 
-PANEL
-  Adres: sitenizin adresi + /panel.html
-  Örnek: https://rasit-basar.netlify.app/panel.html
-  İlk açılışta 4 haneli PIN belirlersiniz. PIN'i unutursanız
-  "PIN'i unuttum" ile sıfırlayabilirsiniz (randevular silinmez).
+PANELİ BAĞLA
+Panel: https://<siten>.netlify.app/panel.html
+1. 4 haneli PIN belirle
+2. "Sunucu" düğmesi → owner_key şifren
+3. "Bulut bağlı" yazarsa tamam
 
-MÜŞTERİ RANDEVU AKIŞI (şu an)
-  Müşteri formu doldurur → WhatsApp butonu ile talep size gelir →
-  siz onaylayınca randevu kesinleşir.
-  Not: Panel ve site ayrı cihazlarda çalışır; otomatik senkron için
-  sunucu adımı gerekir (server/ klasörü hazır, kurulunca devreye girer).
+Şifreyi unuttuysan Supabase → SQL Editor:
+  select v from public.config where k = 'owner_key';
 
-GÜNCELLEME
-  Fiyat/hizmet/ekip değişince: Panel → Hizmetler & Ekip → kaydet →
-  "Site için kodu kopyala" → index.html içindeki SALON bölümüne yapıştır →
-  yeni dosyayı hostinge tekrar yükle.
-
-İLETİŞİM BİLGİLERİ (siteye işlendi)
-  0546 610 02 97
-  Yazır, Şht. Ali Vasfi Güney Cd. 10a D:e, 42250 Selçuklu / Konya
-  Pazartesi–Cumartesi 09:00–22:30 · Pazar kapalı
+GÜNLÜK
+Fiyat/hizmet/ekip/izin: Panel → Hizmetler & Ekip
+Yedek: CSV / JSON
+Otomatik WhatsApp: KAPALI (server/ + Meta API gerekir)

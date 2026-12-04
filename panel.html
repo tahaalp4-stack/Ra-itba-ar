@@ -377,7 +377,7 @@
 
     <div class="banner" id="banner">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
-      <div>Randevular <b>bu telefonda</b> kayıtlıdır. <b>Sunucu</b> bağlarsanız siteden gelen talepler otomatik düşer ve müşteriye <b>1 saat önce WhatsApp hatırlatması</b> kendiliğinden gönderilir. Yedek için <b>CSV indir</b>.</div>
+      <div id="bannerText">Randevular <b>bu telefonda</b> kayıtlıdır. <b>Sunucu</b> bağlarsanız siteden gelen talepler otomatik düşer.</div>
       <button id="bannerClose" aria-label="Kapat">✕</button>
     </div>
 
@@ -557,6 +557,43 @@ const SALON = {
     { id:"rofle",             name:"Röfle",                        dur:60,  price:2000 }
   ]
 };
+
+/* ============================================================
+   BULUT (Supabase) — siteden gelen randevular panele buradan düşer
+   supabase.com → Project Settings → API
+   ============================================================ */
+const SUPA = { url: "https://qevtvfvtnfhmdamhklme.supabase.co", key: "sb_publishable_xO-zvT70YUFwvXF3WG-kzA_5Uewrten" };
+const SUPA_KEY_STORE = 'rb_supa_owner_key';
+
+const supaOn       = () => !!(SUPA.url && SUPA.key);
+const supaOwnerKey = () => { try { return localStorage.getItem(SUPA_KEY_STORE) || ''; } catch(e){ return ''; } };
+const supaReady    = () => supaOn() && !!supaOwnerKey();
+
+function supaHeaders(extra){
+  const h = { 'apikey': SUPA.key, 'Content-Type': 'application/json' };
+  if (/^eyJ/.test(SUPA.key)) h['Authorization'] = 'Bearer ' + SUPA.key;
+  return Object.assign(h, extra || {});
+}
+
+/* sunucu satırı → panel kaydı */
+function fromCloud(r){
+  return normalize({
+    id: r.id,
+    name: r.name,
+    phone: r.phone,
+    service: r.service,
+    duration: durLabel(Number(r.minutes) || 30),
+    price: r.price,
+    date: r.date,
+    time: r.time,
+    staff: r.staff || '',
+    note: r.note || '',
+    sms: r.sms !== false,
+    status: r.status || 'pending',
+    source: r.source || 'web',
+    createdAt: r.created_at || new Date().toISOString()
+  });
+}
 
 const STORE = 'rb_appointments';
 const PIN_KEY = 'rb_panel_pin';
@@ -1022,6 +1059,7 @@ function createFromMessage(silent){
 
   appointments.push(appt);
   save(appointments);
+  if (supaOn()) cloudInsert(appt, null).then(ok => { if (!ok) toast('Buluta yazılamadı — yerel kaydedildi'); });
 
   // Onay Bekleyen sekmesine geç ki kart hemen görünsün
   tab = 'pending';
@@ -2124,6 +2162,7 @@ document.getElementById('manualForm').addEventListener('submit', e => {
   });
   appointments.push(appt);
   if (!save(appointments)) return;
+  if (supaOn()) cloudInsert(appt, svc).then(ok => { if (!ok) toast('Buluta yazılamadı — yerel kaydedildi'); });
   document.getElementById('manualForm').reset();
   document.getElementById('mSms').checked = true;
   closeModal();
@@ -2220,16 +2259,105 @@ function setServer(cfg){
   paintServerState();
 }
 
+function paintBanner(){
+  const el = document.getElementById('bannerText');
+  if (!el) return;
+  const s = getServer();
+
+  if (supaReady()){
+    el.innerHTML = `Bulut <b>bağlı</b> — siteden gelen talepler bu listeye düşer. Onaylamak için karttaki <b>Onayla</b>'ya dokunun.`;
+    return;
+  }
+  if (supaOn()){
+    el.innerHTML = `Bulut hazır ama <b>şifre girilmedi</b> — <b>Sunucu</b> düğmesine dokunup bulut şifrenizi girin.`;
+    return;
+  }
+  el.innerHTML = s
+    ? `Sunucu bağlı: <b>${escapeHtml(s.url.replace(/^https?:\/\//,''))}</b> · Siteden gelen talepler otomatik düşer.`
+    : `Sunucu <b>bağlı değil</b> — siteden gelen randevular bu ekrana <b>düşmez</b>. Bağlamak için üstteki <b>Sunucu</b> düğmesine dokunun.`;
+}
+
 function paintServerState(state){
   const dot = document.getElementById('serverState');
   const btn = document.getElementById('serverBtn');
   if (!dot) return;
   const s = getServer();
-  dot.className = 'srv-dot' + (state === 'err' ? ' err' : (s ? ' on' : ''));
-  btn.title = s ? `Sunucu: ${s.url}` : 'Hatırlatma sunucusuna bağlan';
+  const cloud = supaReady();
+  dot.className = 'srv-dot' + (state === 'err' ? ' err' : ((s || cloud) ? ' on' : ''));
+  btn.title = cloud ? 'Bulut bağlı (Supabase)' : (s ? `Sunucu: ${s.url}` : (supaOn() ? 'Bulut şifresini girin' : 'Randevu sunucusuna bağlan'));
+  paintBanner();
+}
+
+/* ---------------- bulut işlemleri ---------------- */
+async function cloudList(){
+  const key = supaOwnerKey();
+  if (!supaReady()) throw new Error('Bulut şifresi yok');
+  const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_list', {
+    method: 'POST',
+    headers: supaHeaders(),
+    body: JSON.stringify({ p_key: key }),
+    signal: AbortSignal.timeout(12000)
+  });
+  if (!res.ok){
+    const t = await res.text().catch(() => '');
+    if (res.status === 401 || res.status === 403 || /yetkisiz|permission/i.test(t)) throw new Error('Şifre hatalı');
+    throw new Error('HTTP ' + res.status);
+  }
+  return (await res.json()).map(fromCloud);
+}
+
+async function cloudSetStatus(id, status){
+  if (!supaReady()) return false;
+  try{
+    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_set_status', {
+      method: 'POST',
+      headers: supaHeaders(),
+      body: JSON.stringify({ p_key: supaOwnerKey(), p_id: id, p_status: status }),
+      signal: AbortSignal.timeout(9000)
+    });
+    return res.ok;
+  }catch(e){ return false; }
+}
+
+async function cloudInsert(appt, svc){
+  if (!supaOn()) return false;
+  try{
+    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/appointments', {
+      method: 'POST',
+      headers: supaHeaders({ 'Prefer': 'return=representation' }),
+      body: JSON.stringify({
+        name: appt.name, phone: appt.phone, date: appt.date, time: appt.time,
+        minutes: svc ? svc.dur : durMinutes(appt.duration, 30),
+        service: appt.service, price: appt.price, staff: appt.staff || '',
+        note: appt.note || '', status: appt.status || 'pending',
+        sms: appt.sms !== false, source: appt.source || 'panel'
+      }),
+      signal: AbortSignal.timeout(9000)
+    });
+    if (!res.ok) return false;
+    const rows = await res.json();
+    if (rows && rows[0]) appt.id = rows[0].id;
+    return true;
+  }catch(e){ return false; }
 }
 
 async function syncFromServer(silent){
+  /* --- Supabase bağlıysa: bulut ana kaynak --- */
+  if (supaReady()){
+    try{
+      const remote = await cloudList();
+      appointments = remote.slice();
+      save(appointments);
+      render();
+      paintServerState();
+      if (!silent) toast(`${remote.length} randevu buluttan güncellendi`);
+    }catch(err){
+      paintServerState('err');
+      if (!silent) toast('Bulut: ' + err.message);
+    }
+    return;
+  }
+
   const s = getServer();
   if (!s) return;
   try{
@@ -2256,6 +2384,11 @@ async function syncFromServer(silent){
 }
 
 async function pushStatusToServer(id, status){
+  if (supaReady()){
+    const ok = await cloudSetStatus(id, status);
+    if (!ok) toast('Bulut güncellenemedi — internet/şifre kontrol edin');
+    return;
+  }
   const s = getServer();
   if (!s) return;
   try{
@@ -2270,6 +2403,19 @@ async function pushStatusToServer(id, status){
 }
 
 document.getElementById('serverBtn').addEventListener('click', () => {
+  /* --- Supabase bağlıysa: sahip şifresi ile giriş --- */
+  if (supaOn()){
+    const cur = supaOwnerKey();
+    const k = prompt('Bulut şifresi (Supabase kurulumunda belirlediğiniz owner_key):', cur || '');
+    if (k === null) return;
+    if (!k.trim()){ try{ localStorage.removeItem(SUPA_KEY_STORE); }catch(e){} paintServerState(); toast('Bulut şifresi silindi'); return; }
+    try{ localStorage.setItem(SUPA_KEY_STORE, k.trim()); }catch(e){}
+    paintServerState();
+    toast('Bulut bağlanıyor...');
+    syncFromServer(false);
+    return;
+  }
+
   const cur = getServer();
   const url = prompt(
     'Hatırlatma sunucusunun adresi (boş bırakıp Tamam derseniz bağlantı kaldırılır):\nÖrnek: https://randevu.salonum.com',
@@ -2305,6 +2451,13 @@ window.addEventListener('storage', e => {
 });
 
 initPinScreen();
+
+/* bulut bağlıysa açılışta ve her 60 sn'de bir yenile */
+if (supaReady()){
+  setTimeout(() => syncFromServer(true), 800);
+  setInterval(() => { if (supaReady()) syncFromServer(true); }, 60000);
+}
+paintServerState();
 </script>
 </body>
 </html>

@@ -2339,9 +2339,11 @@ async function cloudDelete(id){
 async function cloudInsert(appt, svc){
   if (!supaOn()) return false;
   try{
+    /* return=minimal: anon rolünün okuma izni yok, kimlik geri istenemez.
+       Kimlik eşleşmesi için ekleme sonrası buluttan tazeleme yapılır. */
     const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/appointments', {
       method: 'POST',
-      headers: supaHeaders({ 'Prefer': 'return=representation' }),
+      headers: supaHeaders({ 'Prefer': 'return=minimal' }),
       body: JSON.stringify({
         name: appt.name, phone: appt.phone, date: appt.date, time: appt.time,
         minutes: svc ? svc.dur : durMinutes(appt.duration, 30),
@@ -2352,8 +2354,7 @@ async function cloudInsert(appt, svc){
       signal: AbortSignal.timeout(9000)
     });
     if (!res.ok) return false;
-    const rows = await res.json();
-    if (rows && rows[0]) appt.id = rows[0].id;
+    if (supaReady()) setTimeout(() => syncFromServer(true), 400);   // id'leri eşitle
     return true;
   }catch(e){ return false; }
 }

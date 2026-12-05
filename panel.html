@@ -1939,7 +1939,11 @@ document.getElementById('list').addEventListener('click', e => {
     appointments.splice(idx,1);
     save(appointments);
     render();
-    toast('Randevu silindi');
+    if (supaReady()){
+      cloudDelete(id).then(ok => toast(ok ? 'Randevu silindi (buluttan da)' : 'Yerel silindi — bulut silinemedi'));
+    } else {
+      toast('Randevu silindi');
+    }
     return;
   }
   appointments[idx].status = act;
@@ -2313,6 +2317,19 @@ async function cloudSetStatus(id, status){
       method: 'POST',
       headers: supaHeaders(),
       body: JSON.stringify({ p_key: supaOwnerKey(), p_id: id, p_status: status }),
+      signal: AbortSignal.timeout(9000)
+    });
+    return res.ok;
+  }catch(e){ return false; }
+}
+
+async function cloudDelete(id){
+  if (!supaReady()) return false;
+  try{
+    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_delete', {
+      method: 'POST',
+      headers: supaHeaders(),
+      body: JSON.stringify({ p_key: supaOwnerKey(), p_id: id }),
       signal: AbortSignal.timeout(9000)
     });
     return res.ok;

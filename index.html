@@ -751,7 +751,7 @@
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
         </div>
         <h3 id="successTitle">Randevunuz onay bekliyor</h3>
-        <p id="successSub">Son adım: talebinizi salona gönderin. Salon onayladıktan sonra randevunuz kesinleşir.</p>
+        <p id="successSub">Son adım: açılan WhatsApp mesajını gönderin. Salon onayladıktan sonra randevunuz kesinleşir.</p>
         <div class="receipt" id="receipt"></div>
         <a class="btn btn-gold btn-block" id="waBtn" href="#" target="_blank" rel="noopener">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.8-.6a11 11 0 0 1-4.2-3.7c-.3-.5-.8-1.3-.8-2.4s.6-1.7.8-1.9c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.4-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.1 1.5 1.8 1 .9 1.7 1.1 2 1.3.2.1.4.1.6-.1l.8-1c.2-.2.3-.2.5-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.3z"/></svg>
@@ -1309,7 +1309,9 @@ form.addEventListener('submit', e => {
   const svc = selectedService();
   const name = document.getElementById('name').value.trim();
   const phoneRaw = document.getElementById('phone').value.trim();
-  const digits = phoneRaw.replace(/\D/g,'');
+  let digits = phoneRaw.replace(/\D/g,'');
+  if (digits.length === 12 && digits.startsWith('90')) digits = '0' + digits.slice(2);
+  if (digits.length === 10 && digits.startsWith('5'))  digits = '0' + digits;
   const date = dateInput.value;
   const time = timeSelect.value || (document.querySelector('.slot.active')?.textContent || '');
   const note = document.getElementById('note').value.trim();
@@ -1335,7 +1337,7 @@ form.addEventListener('submit', e => {
   }
   if (!time) return showError('Lütfen bir saat seçin. Uygun saatlerden birine dokunabilirsiniz.');
   if (name.length < 3) return showError('Lütfen adınızı ve soyadınızı yazın.');
-  if (digits.length < 10) return showError('Lütfen geçerli bir telefon numarası girin (örn. 0546 610 02 97).');
+  if (!/^05\d{9}$/.test(digits)) return showError('Telefon 11 hane olmalı: 05XX XXX XX XX');
   if (!smsOnay) return showError('Devam etmek için WhatsApp hatırlatma onay kutusunu işaretleyin.');
 
   const d = new Date(date + 'T00:00:00');
@@ -1356,7 +1358,7 @@ form.addEventListener('submit', e => {
   const appt = {
     id: 'RB-' + Date.now().toString().slice(-6),
     service: svc.name, duration: durLabel(svc.dur), price: money(svc.price),
-    name, phone: phoneRaw, date, dateLabel, time, note,
+    name, phone: digits, date, dateLabel, time, note,
     staff: chosenStaff(),
     sms: true,
     status: 'pending',
@@ -1380,7 +1382,7 @@ form.addEventListener('submit', e => {
     <div><span>Saat</span><span>${appt.time}</span></div>
     <div><span>Ücret</span><span>${appt.price}</span></div>
     <div><span>Ad Soyad</span><span>${escapeHtml(appt.name)}</span></div>
-    <div><span>Telefon</span><span>${escapeHtml(appt.phone)}</span></div>
+    <div><span>Telefon</span><span>${escapeHtml(trPhone(appt.phone))}</span></div>
     <div><span>Çalışan</span><span>${appt.staff ? escapeHtml(appt.staff) : 'Fark etmez'}</span></div>
     <div><span>Hatırlatma</span><span>${REMINDER_RECEIPT}</span></div>
     <div><span>Durum</span><span style="color:#e8b45f">Onay bekliyor</span></div>`;
@@ -1395,26 +1397,48 @@ Tarih: ${dateLabel}
 Saat: ${appt.time}
 Ücret: ${appt.price}
 Ad Soyad: ${appt.name}
-Telefon: ${appt.phone}
+Telefon: ${trPhone(appt.phone)}
 Çalışan: ${appt.staff || 'Fark etmez'}${appt.note ? `\nNot: ${appt.note}` : ''}
 ${REMINDER_WA_LINE}
 
 Uygun ise onayınızı bekliyorum.`;
-  document.getElementById('waBtn').href = `https://wa.me/${SALON.whatsapp}?text=${encodeURIComponent(msg)}`;
+  const waUrl = `https://wa.me/${SALON.whatsapp}?text=${encodeURIComponent(msg)}`;
+  document.getElementById('waBtn').href = waUrl;
+
+  /* BİLDİRİM GARANTİSİ: WhatsApp'ı otomatik aç.
+     Supabase/RLS ne durumda olursa olsun talep salona bu yolla ulaşır;
+     müşteri yalnızca hazır mesajda "gönder"e basar. */
+  let waOpened = false;
+  try {
+    const w = window.open(waUrl, '_blank');
+    if (w){ try { w.opener = null; } catch(e){} waOpened = true; }
+  } catch(e){ waOpened = false; }
 
   // Bulut (Supabase) bağlıysa randevuyu oraya yaz → panelde anında görünür
   const syncNote = document.getElementById('syncNote');
+  if (syncNote){
+    syncNote.innerHTML = waOpened
+      ? 'WhatsApp açıldı — <b style="color:#e8b45f">mesajı gönderin</b>, randevunuz salona düşsün.'
+      : 'Otomatik açılmadıysa yukarıdaki <b style="color:#e8b45f">“WhatsApp ile Gönder”</b> düğmesine dokunun.';
+  }
   if (supaOn()){
-    if (syncNote) syncNote.textContent = 'Randevunuz salona iletiliyor...';
-    pushToSupabase(appt, svc, syncNote);
+    pushToSupabase(appt, svc, null);
   } else {
     pushToServer(appt);
   }
+  /* panel kapalıyken de haber ver: e-posta + telefon push */
+  try { bildirSalona(appt); } catch(e){}
 
   form.style.display = 'none';
   success.classList.add('show');
   success.scrollIntoView({behavior:'smooth', block:'center'});
 });
+
+function trPhone(d){
+  const v = String(d || '').replace(/\D/g,'');
+  if (v.length !== 11) return d || '';
+  return v.slice(0,4) + ' ' + v.slice(4,7) + ' ' + v.slice(7,9) + ' ' + v.slice(9);
+}
 
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1450,7 +1474,7 @@ async function pushToSupabase(appt, svc, noteEl){
     if (noteEl) noteEl.innerHTML = '<b style="color:#8fd39a">✓</b> Randevunuz salona iletildi — <b style="color:#e8b45f">onay bekliyor</b>.';
     return true;
   }catch(err){
-    if (noteEl) noteEl.innerHTML = 'Kayıt salona ulaşmadı. Randevunuzu <b style="color:#e6dfcf">WhatsApp</b> butonundan göndererek garantileyin.';
+    if (noteEl) noteEl.innerHTML = 'Bulut kaydı yapılamadı (salon tarafı ayarı). Randevunuzu <b style="color:#e6dfcf">WhatsApp</b> ile göndermeniz yeterli.';
     return false;
   }
 }
@@ -1600,6 +1624,74 @@ function closeDrawer(){
 }
 
 document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+<!-- Netlify Forms: panel kapalıyken e-posta bildirimi için (görünmez) -->
+<form name="randevu-bildirim" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="randevu-bildirim">
+  <input name="bot-field">
+  <input name="ad"><input name="telefon"><input name="tarih"><input name="saat">
+  <input name="hizmet"><input name="ucret"><input name="calisan"><input name="not"><input name="kaynak">
+</form>
+
+<script>
+/* ============================================================
+   SALONA BİLDİRİM — panel kapalıyken de çalışır
+   1) Netlify Forms → e-posta (Netlify panelinden açılır)
+   2) ntfy → telefona anlık push (ücretsiz uygulama, hesap gerekmez)
+   ============================================================ */
+const BILDIRIM = {
+  netlifyForm: "randevu-bildirim",
+  /* ntfy: telefona push. Uygulamada bu konuya abone olun:
+     https://ntfy.sh/rasitbasar-642518e4  */
+  ntfyTopic: "rasitbasar-642518e4",
+  ntfyOn: true
+};
+
+function bildirSalona(a){
+  /* --- 1) Netlify Forms (e-posta) --- */
+  try{
+    const body = new URLSearchParams({
+      'form-name': BILDIRIM.netlifyForm,
+      'bot-field': '',
+      'ad': a.name || '', 'telefon': a.phone || '',
+      'tarih': a.dateLabel || a.date || '', 'saat': a.time || '',
+      'hizmet': a.service || '', 'ucret': a.price || '',
+      'calisan': a.staff || 'Fark etmez', 'not': a.note || '', 'kaynak': 'site'
+    });
+    fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body: body.toString() })
+      .catch(()=>{});
+  }catch(e){}
+
+  /* --- 2) ntfy push --- */
+  if (BILDIRIM.ntfyOn && BILDIRIM.ntfyTopic){
+    try{
+      const satirlar = [
+        'Randevu No: ' + (a.id || ''),
+        'Hizmet: ' + (a.service || ''),
+        'Tarih: ' + (a.dateLabel || a.date || ''),
+        'Saat: ' + (a.time || ''),
+        'Ücret: ' + (a.price || ''),
+        'Ad Soyad: ' + (a.name || ''),
+        'Telefon: ' + (a.phone || ''),
+        'Çalışan: ' + (a.staff || 'Fark etmez'),
+        a.note ? ('Not: ' + a.note) : ''
+      ].filter(Boolean).join('\n');
+      /* Bildirime dokununca doğrudan panel açılsın */
+      const panelUrl = location.origin.replace(/\/$/, '') + '/panel.html';
+      fetch('https://ntfy.sh/' + encodeURIComponent(BILDIRIM.ntfyTopic), {
+        method: 'POST',
+        headers: {
+          'Title': 'Yeni randevu talebi',
+          'Priority': 'high',
+          'Tags': 'calendar,barber',
+          'Click': panelUrl
+        },
+        body: satirlar
+      }).catch(()=>{});
+    }catch(e){}
+  }
+}
 </script>
 </body>
 </html>

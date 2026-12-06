@@ -614,6 +614,8 @@ function fromCloud(r){
 const STORE = 'rb_appointments';
 const PIN_KEY = 'rb_panel_pin';
 const SESSION_KEY = 'rb_panel_auth';
+const TRUST_KEY = 'rb_panel_trust_v1';   /* bu cihazda 30 gün açık kal */
+const TRUST_DAYS = 30;
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const DAYS = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 
@@ -659,6 +661,55 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
+
+/* ---------------- yeni randevu bildirimi ---------------- */
+function notifyNew(list){
+  const a = list[0] || {};
+  const body = `${a.name || ''} · ${a.date || ''} ${a.time || ''} · ${a.service || ''}`;
+  try{
+    if ('Notification' in window && Notification.permission === 'granted'){
+      new Notification(list.length > 1 ? `${list.length} yeni randevu talebi` : 'Yeni randevu talebi',
+        { body, tag: 'rb-new-booking', renotify: true });
+    }
+  }catch(e){}
+  toast('🔔 Yeni randevu: ' + body);
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx){ const ctx = new Ctx(); 
+      [880, 1180].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + i*0.18);
+        g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + i*0.18 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i*0.18 + 0.16);
+        o.start(ctx.currentTime + i*0.18); o.stop(ctx.currentTime + i*0.18 + 0.18);
+      });
+      setTimeout(() => { try{ ctx.close(); }catch(e){} }, 700);
+    }
+  }catch(e){}
+}
+function askNotifyPermission(){
+  try{
+    if ('Notification' in window && Notification.permission === 'default'){
+      Notification.requestPermission();
+    }
+  }catch(e){}
+}
+
+function rememberDevice(hash){
+  try{ localStorage.setItem(TRUST_KEY, JSON.stringify({ h: hash, exp: Date.now() + TRUST_DAYS*86400000 })); }catch(e){}
+}
+function trustedDevice(){
+  try{
+    const raw = localStorage.getItem(TRUST_KEY);
+    if (!raw) return null;
+    const t = JSON.parse(raw);
+    if (!t || !t.h || !t.exp || t.exp < Date.now()){ localStorage.removeItem(TRUST_KEY); return null; }
+    return t.h;
+  }catch(e){ return null; }
+}
+function forgetDevice(){ try{ localStorage.removeItem(TRUST_KEY); }catch(e){} }
 
 async function hashPin(pin){
   const s = 'rb-panel-v1::' + pin;
@@ -751,6 +802,7 @@ async function handlePin(){
     const h = await hashPin(pinBuffer);
     localStorage.setItem(PIN_KEY, h);
     sessionStorage.setItem(SESSION_KEY, h);
+    rememberDevice(h);
     pinBuffer = ''; pendingPin = null; paintDots();
     toast('PIN oluşturuldu');
     unlock();
@@ -761,6 +813,7 @@ async function handlePin(){
   const h = await hashPin(pinBuffer);
   if (h === stored){
     sessionStorage.setItem(SESSION_KEY, h);
+    rememberDevice(h);
     pinBuffer = ''; paintDots(); pinErr.textContent = '';
     unlock();
   } else {
@@ -797,6 +850,7 @@ let appointments = [];
 let lastRendered = [];
 
 function unlock(){
+  askNotifyPermission();
   document.getElementById('lock').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   appointments = load().map(normalize);
@@ -806,6 +860,7 @@ function unlock(){
 
 function lock(){
   sessionStorage.removeItem(SESSION_KEY);
+  forgetDevice();
   pinBuffer = ''; pendingPin = null; paintDots(); pinErr.textContent = '';
   lockMessage();
   document.getElementById('app').classList.add('hidden');
@@ -1803,7 +1858,10 @@ document.getElementById('forgotPin').addEventListener('click', () => {
 function initPinScreen(){
   lockMessage();
   const h = localStorage.getItem(PIN_KEY);
-  if (h && sessionStorage.getItem(SESSION_KEY) === h) unlock();
+  if (!h) return;
+  if (sessionStorage.getItem(SESSION_KEY) === h) { unlock(); return; }
+  const t = trustedDevice();
+  if (t && t === h) { sessionStorage.setItem(SESSION_KEY, h); unlock(); }
 }
 
 /* ---------------- istatistik ---------------- */
@@ -2408,12 +2466,15 @@ async function syncFromServer(silent){
   /* --- Supabase bağlıysa: bulut ana kaynak --- */
   if (supaReady()){
     try{
+      const prevIds = new Set((appointments || []).map(a => a.id));
       const remote = await cloudList();
+      const fresh = remote.filter(a => !prevIds.has(a.id) && (a.status || 'pending') === 'pending');
       appointments = remote.slice();
       save(appointments);
       render();
       paintServerState();
-      if (!silent) toast(`${remote.length} randevu buluttan güncellendi`);
+      if (fresh.length) notifyNew(fresh);
+      else if (!silent) toast(`${remote.length} randevu buluttan güncellendi`);
     }catch(err){
       paintServerState('err');
       if (!silent) toast('Bulut: ' + err.message);
@@ -2508,8 +2569,11 @@ setInterval(() => {
 
 window.addEventListener('storage', e => {
   if (e.key === STORE && !document.getElementById('app').classList.contains('hidden')){
+    const prev = new Set((appointments || []).map(a => a.id));
     appointments = load().map(normalize);
+    const fresh = appointments.filter(a => !prev.has(a.id));
     render();
+    if (fresh.length) notifyNew(fresh);
   }
 });
 

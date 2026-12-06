@@ -1,0 +1,52 @@
+RANDEVU BİLDİRİMLERİ — KURULUM
+==============================
+
+Artık randevu geldiğinde ÜÇ kanal birden çalışır:
+  1) Telefon push (ntfy)      → panel kapalıyken bile anında bildirim
+  2) E-posta (Netlify Forms)  → gelen kutusuna düşer
+  3) WhatsApp (otomatik)      → müşteri hazır mesajı gönderir
+     + Panel açıksa sesli/tarayıcı bildirimi
+
+------------------------------------------------------------------------
+1) TELEFONA ANLIK BİLDİRİM (önerilen, 2 dakika, ücretsiz, hesap yok)
+------------------------------------------------------------------------
+a) Telefona "ntfy" uygulamasını kur:
+   Android: Play Store → "ntfy"
+   iPhone : App Store → "ntfy"
+b) Uygulamada + (Subscribe to topic) → şu konu adını gir:
+
+       rasitbasar-642518e4
+
+c) Bitti. Siteye randevu düştüğü anda telefon "Yeni randevu talebi"
+   başlığıyla çalar; içinde ad, telefon, tarih, saat, hizmet, ücret yazar.
+
+NOT: Konu adı bir nevi şifredir. Kimseyle paylaşmayın; paylaşırsanız
+     yeni bir konu adı üretip bana söyleyin, değiştiririm.
+
+------------------------------------------------------------------------
+2) E-POSTA BİLDİRİMİ (Netlify — 4 tık)
+------------------------------------------------------------------------
+a) Siteyi Netlify'a yükledikten sonra: app.netlify.com → siten
+b) Sol menü: Forms → "randevu-bildirim" formunu görün
+c) Forms → Settings & usage → Form notifications → Add notification
+   → Email notification → e-posta adresinizi yazın → Save
+d) Test: siteden bir randevu oluşturun, e-posta gelmeli.
+
+------------------------------------------------------------------------
+3) SUPABASE (panelde randevuların görünmesi için — bir kez)
+------------------------------------------------------------------------
+a) supabase.com → projeniz → SQL Editor → New query
+b) supabase-kurulum.sql dosyasının tamamını yapıştırın → Run
+   (içindeki 'BURAYA-GUCLU-BIR-SIFRE' satırını önce değiştirin)
+c) Panelde üstteki "Sunucu" düğmesi → o şifreyi girin → "Bulut bağlı"
+d) Panel artık randevuları buluttan çeker; açıkken yeni gelen için
+   ses + tarayıcı bildirimi verir.
+
+------------------------------------------------------------------------
+TEST
+------------------------------------------------------------------------
+Siteden kendi numaranızla bir randevu oluşturun:
+  - Telefon birkaç saniye içinde çalmalı (ntfy)
+  - E-posta gelmeli (Netlify ayarı yapıldıysa)
+  - WhatsApp hazır mesajı açılmalı
+Gerçek bir randevu değilse panelden silmeyi unutmayın.

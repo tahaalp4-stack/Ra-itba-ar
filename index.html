@@ -1034,8 +1034,19 @@ const pad = n => String(n).padStart(2,'0');
 const toISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
 const today = new Date();
-dateInput.min = toISO(today);
+const todayISO = () => toISO(new Date());          /* gece yarısını geçince de doğru */
+function refreshDateBounds(){
+  const t = new Date();
+  dateInput.min = toISO(t);
+  const max = new Date(t); max.setDate(max.getDate() + 90);
+  dateInput.max = toISO(max);
+}
+refreshDateBounds();
 dateInput.value = toISO(nextOpenDay(today));
+/* takvim açılırken sınırları tazele (sayfa gece açık kaldıysa) */
+dateInput.addEventListener('focus', refreshDateBounds);
+dateInput.addEventListener('click', refreshDateBounds);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshDateBounds(); });
 
 function nextOpenDay(from){
   const d = new Date(from);
@@ -1204,6 +1215,13 @@ function renderSlots(){
   if (hint) hint.textContent = '';
 
   if (!iso){ slotsBox.innerHTML = '<div class="slot-empty">Önce bir tarih seçin.</div>'; return; }
+
+  if (iso < todayISO()){
+    slotsBox.innerHTML = '<div class="slot-empty">Geçmiş bir tarih seçtiniz. Lütfen bugün veya sonrası için bir gün seçin.</div>';
+    const hh = document.getElementById('slotHint');
+    if (hh) hh.textContent = '';
+    return;
+  }
 
   const d = new Date(iso + 'T00:00:00');
   if (!SALON.openDays.includes(d.getDay())){
@@ -1374,6 +1392,9 @@ form.addEventListener('submit', e => {
   if (name.length < 3) return showError('Lütfen adınızı ve soyadınızı yazın.');
   if (!/^05\d{9}$/.test(digits)) return showError('Telefon 11 hane olmalı: 05XX XXX XX XX');
   if (!smsOnay) return showError('Devam etmek için WhatsApp hatırlatma onay kutusunu işaretleyin.');
+
+  if (!date) return showError('Lütfen bir tarih seçin.');
+  if (date < todayISO()) return showError('Geçmiş bir tarihe randevu alınamaz. Lütfen bugün veya sonrası için bir gün seçin.');
 
   const d = new Date(date + 'T00:00:00');
   if (!SALON.openDays.includes(d.getDay())) return showError('Seçtiğiniz gün salonumuz kapalı. Lütfen Pazartesi–Cumartesi arasında bir gün seçin.');

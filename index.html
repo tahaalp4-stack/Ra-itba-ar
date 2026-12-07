@@ -1089,10 +1089,37 @@ function busyIntervals(iso, excludeId){
 
 /* sunucudan (varsa) dolu saatler — kişisel veri içermeyen uç */
 const remoteBusyCache = new Map();
-async function loadRemoteBusy(iso){
+const BUSY_TTL = 45000;
+
+/* Bulutta artık olmayan (iptal/silinmiş) yerel kayıtları temizle.
+   Aksi halde müşteri kendi telefonunda o saati sonsuza kadar dolu görür. */
+function reconcileLocalWithRemote(iso, remoteItems){
+  try{
+    const all = JSON.parse(localStorage.getItem('rb_appointments') || '[]');
+    const now = Date.now();
+    const keep = all.filter(a => {
+      if (!a || a.date !== iso) return true;
+      if (a.status === 'cancelled') return false;                 // iptal edilen
+      const age = now - new Date(a.createdAt || 0).getTime();
+      if (!(age > 0) || age < 120000) return true;                // yeni kayıt: buluta düşmesini bekle
+      return (remoteItems || []).some(b => b.time === a.time);    // bulutta yoksa hayalet
+    });
+    if (keep.length !== all.length){
+      localStorage.setItem('rb_appointments', JSON.stringify(keep));
+      return true;
+    }
+  }catch(e){}
+  return false;
+}                      /* 45 sn: iptal/silme sonrası en geç bu sürede tazelenir */
+function invalidateBusy(iso){
+  if (iso) remoteBusyCache.delete(iso);
+  else remoteBusyCache.clear();
+}
+async function loadRemoteBusy(iso, force){
   /* --- Supabase: tüm müşterilerin dolu saatleri --- */
   if (supaOn()){
-    if (remoteBusyCache.has(iso)) return remoteBusyCache.get(iso);
+    const hit = remoteBusyCache.get(iso);
+    if (!force && hit && (Date.now() - hit.t) < BUSY_TTL) return hit;
     try{
       const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/busy_for', {
         method: 'POST',
@@ -1108,16 +1135,20 @@ async function loadRemoteBusy(iso){
         const dur = Number(b.minutes) || 30;
         return { start, end: start + dur, name: '', time: t, staff: b.staff || '', label: 'Dolu' };
       }).filter(x => !isNaN(x.start) && x.end > x.start);
-      remoteBusyCache.set(iso, items);
-      return items;
+      const out = { t: Date.now(), items, ok: true };
+      remoteBusyCache.set(iso, out);
+      return out;
     }catch(e){
-      remoteBusyCache.set(iso, []);
-      return [];
+      /* ağ hatasında eski görünümü koru (uydurma boş liste göstermeyiz) */
+      const out = { t: Date.now(), items: [], ok: false };
+      remoteBusyCache.set(iso, out);
+      return out;
     }
   }
 
-  if (!SALON.apiUrl) return [];
-  if (remoteBusyCache.has(iso)) return remoteBusyCache.get(iso);
+  if (!SALON.apiUrl) return { t: Date.now(), items: [], ok: true };
+  const hit2 = remoteBusyCache.get(iso);
+  if (!force && hit2 && (Date.now() - hit2.t) < BUSY_TTL) return hit2;
   try {
     const res = await fetch(SALON.apiUrl.replace(/\/$/,'') + '/api/busy?date=' + encodeURIComponent(iso), { signal: AbortSignal.timeout(6000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1127,11 +1158,13 @@ async function loadRemoteBusy(iso){
       const dur = Number(b.minutes) || 30;
       return { start, end: start + dur, name: '', time: b.time, staff: b.staff || '', label: 'Dolu' };
     }).filter(x => !isNaN(x.start) && x.end > x.start);
-    remoteBusyCache.set(iso, items);
-    return items;
+    const out = { t: Date.now(), items, ok: true };
+    remoteBusyCache.set(iso, out);
+    return out;
   } catch(e){
-    remoteBusyCache.set(iso, []);
-    return [];
+    const out = { t: Date.now(), items: [], ok: false };
+    remoteBusyCache.set(iso, out);
+    return out;
   }
 }
 
@@ -1204,10 +1237,12 @@ function renderSlots(){
   // önce yerel kayıtlar, sonra (varsa) sunucu verisi
   const busyNow = busyIntervals(iso);
   paintSlots(iso, dur, busyNow, isToday, nowMin);
-  loadRemoteBusy(iso).then(remote => {
-    if (!remote.length) return;
+  loadRemoteBusy(iso).then(res => {
     if (dateInput.value !== iso) return;             // kullanıcı tarihi değiştirdiyse karışma
-    paintSlots(iso, dur, busyNow.concat(remote), isToday, nowMin);
+    if (!res || !res.ok) return;                     // sunucuya ulaşılamadıysa eski görünüm kalsın
+    reconcileLocalWithRemote(iso, res.items);        // iptal/silinmiş yerel kayıtları düşür
+    const localNow = busyIntervals(iso);
+    paintSlots(iso, dur, localNow.concat(res.items), isToday, nowMin);
   });
 }
 
@@ -1346,7 +1381,7 @@ form.addEventListener('submit', e => {
   /* süre / çakışma kontrolü (son kontrol) */
   const stName = chosenStaff();
   const busyNow = busyIntervals(date);
-  const remote = remoteBusyCache.get(date) || [];
+  const remote = (remoteBusyCache.get(date) || {}).items || [];
   if (slotConflict(time, svc.dur, busyNow.concat(remote), stName, availableStaffNames(date))){
     renderSlots();
     return showError(`Seçtiğiniz saat uygun değil. ${svc.name} ${svc.dur} dk sürüyor; bu aralık dolu ya da kapanışı aşıyor. Lütfen başka bir saat seçin.`);
@@ -1518,6 +1553,7 @@ document.getElementById('waBtn').addEventListener('click', () => {
 });
 
 document.getElementById('newBooking').addEventListener('click', () => {
+  try { invalidateBusy(); } catch(e){}
   form.reset();
   document.getElementById('smsBox').classList.remove('err');
   success.classList.remove('show');
@@ -1543,6 +1579,18 @@ document.getElementById('phone').addEventListener('input', e => {
   if (v.length > 9)  p.push(v.slice(9,11));
   e.target.value = p.join(' ');
 });
+
+/* ---------- müsaitliği tazele: iptal/silme hemen yansısın ---------- */
+function refreshBookingFreshness(){
+  const iso = dateInput.value;
+  if (!iso) return;
+  invalidateBusy(iso);
+  if (!document.hidden) renderSlots();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') refreshBookingFreshness();
+});
+window.addEventListener('focus', () => { if (!document.hidden) refreshBookingFreshness(); });
 
 /* ---------- kurulum ---------- */
 dateInput.addEventListener('change', renderSlots);

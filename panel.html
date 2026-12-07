@@ -304,6 +304,11 @@
       Bu alan salon yönetimine aittir. Randevu almak için siteye dönebilirsiniz.
     </p>
     <a class="btn btn-gold btn-block" href="index.html" style="justify-content:center">Randevu sayfasına git</a>
+    <button type="button" id="cloudLoginBtn" class="btn btn-ghost btn-block"
+      style="justify-content:center;margin-top:10px">Bulut şifresi ile giriş</button>
+    <p style="font-size:11px;color:#5f5b53;margin:12px 0 0;line-height:1.6">
+      Salon sahibiyseniz: panel → “Bulut şifresi ile giriş” → owner_key.
+    </p>
   </div>
   <div class="keypad" id="keypad">
     <button class="key" data-k="1">1</button>
@@ -322,6 +327,8 @@
   <div class="lock-foot">
     Bu panel, bu cihazda alınan randevuları gösterir.
     <a href="index.html">Randevu sayfasına dön</a>
+    <br>
+    <button type="button" id="cloudLoginBtn2" style="margin-top:8px;background:none;border:0;color:#8e887c;font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Bulut şifresi ile giriş</button>
     <br>
     <button type="button" id="forgotPin" style="margin-top:10px;background:none;border:0;color:#6f6a5f;font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">PIN'i unuttum</button>
   </div>
@@ -616,6 +623,7 @@ const PIN_KEY = 'rb_panel_pin';
 const SESSION_KEY = 'rb_panel_auth';
 const TRUST_KEY = 'rb_panel_trust_v1';   /* bu cihazda 30 gün açık kal */
 const TRUST_DAYS = 30;
+const DEVICE_KEY = 'rb_device_auth_v1';   /* bulut şifresiyle yetkilendirilmiş cihaz */
 const MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const DAYS = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 
@@ -710,6 +718,31 @@ function trustedDevice(){
   }catch(e){ return null; }
 }
 function forgetDevice(){ try{ localStorage.removeItem(TRUST_KEY); }catch(e){} }
+function deviceAuthed(){ try{ return !!localStorage.getItem(DEVICE_KEY); }catch(e){ return false; } }
+
+/* Başka bir telefondan giriş: bulut şifresi (owner_key) ile doğrula */
+async function cloudLogin(){
+  const t = prompt('Bulut şifresi (owner_key):');
+  if (t === null) return;
+  const key = t.trim();
+  if (!key) return;
+  try{
+    const ctrl = ('AbortSignal' in window && AbortSignal.timeout) ? AbortSignal.timeout(12000) : undefined;
+    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_list', {
+      method: 'POST', headers: supaHeaders(),
+      body: JSON.stringify({ p_key: key }), signal: ctrl
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    await res.json();                       /* geçerli şifrede dizi döner */
+    localStorage.setItem(SUPA_KEY_STORE, key);
+    localStorage.setItem(DEVICE_KEY, await hashPin('dev::' + key));
+    ACCESS_BLOCKED = false;
+    toast('Bulut bağlı — giriş yapıldı');
+    unlock();
+  }catch(err){
+    alert('Giriş başarısız.\n\nBulut şifresi (owner_key) hatalı olabilir veya internet yok.\nSQL kurulumunda belirlenen şifreyi kullanın.');
+  }
+}
 
 async function hashPin(pin){
   const s = 'rb-panel-v1::' + pin;
@@ -750,8 +783,10 @@ function setupAllowed(){
   }
   try { return sessionStorage.getItem('rb_setup_ok') === '1'; } catch(e){ return false; }
 }
+let ACCESS_BLOCKED = false;
 function guardFirstRun(){
-  if (hasPin() || setupAllowed()) return true;
+  if (hasPin() || setupAllowed() || deviceAuthed()) return true;
+  ACCESS_BLOCKED = true;
   try { sessionStorage.setItem('rb_setup_blocked','1'); } catch(e){}
   document.getElementById('lockTitle').textContent = 'Yetkili giriş';
   document.getElementById('lockSub').textContent = 'Bu panel salon sahibine aittir.';
@@ -765,6 +800,11 @@ function guardFirstRun(){
 function lockMessage(){
   const title = document.getElementById('lockTitle');
   const sub = document.getElementById('lockSub');
+  if (ACCESS_BLOCKED){
+    title.textContent = 'Yetkili giriş';
+    sub.textContent = 'Bu panel salon sahibine aittir.';
+    return;
+  }
   if (!hasPin()){
     title.textContent = 'PIN oluşturun';
     sub.textContent = 'Panele yalnızca siz girebilsin diye 4 haneli bir PIN belirleyin.';
@@ -1838,6 +1878,11 @@ document.getElementById('repCsv').addEventListener('click', () => {
 
 
 /* PIN unutuldu → sadece PIN sıfırlanır, randevu kayıtları silinmez */
+['cloudLoginBtn','cloudLoginBtn2'].forEach(id => {
+  const b = document.getElementById(id);
+  if (b) b.addEventListener('click', cloudLogin);
+});
+
 document.getElementById('forgotPin').addEventListener('click', () => {
   const ok = confirm(
     'PIN sıfırlansın mı?\n\nRandevu kayıtlarınız SİLİNMEZ, sadece yeni bir PIN belirleyeceksiniz.'
@@ -1858,7 +1903,10 @@ document.getElementById('forgotPin').addEventListener('click', () => {
 function initPinScreen(){
   lockMessage();
   const h = localStorage.getItem(PIN_KEY);
-  if (!h) return;
+  if (!h){
+    if (deviceAuthed()){ ACCESS_BLOCKED = false; unlock(); }
+    return;
+  }
   if (sessionStorage.getItem(SESSION_KEY) === h) { unlock(); return; }
   const t = trustedDevice();
   if (t && t === h) { sessionStorage.setItem(SESSION_KEY, h); unlock(); }

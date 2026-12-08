@@ -6,6 +6,12 @@
 <title>Salon Paneli — Raşit Başar</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#080808">
+<script>
+  try{
+    var _t = localStorage.getItem('rb_theme') || 'dark';
+    if (_t === 'light') document.documentElement.setAttribute('data-theme','light');
+  }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -195,7 +201,14 @@
   .sheet-head h3{font-family:'Cormorant Garamond',serif;font-size:23px;font-weight:500}
   .f{margin-bottom:12px}
   .f label{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9c968b;margin-bottom:6px;font-weight:500}
-  .f input,.f select,.f textarea{width:100%;padding:11px 13px;border-radius:11px;background:#0b0b0b;
+  .sheet input,.sheet select,.sheet textarea{
+  width:100%;background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;
+  padding:12px 13px;color:var(--txt);font-size:14.5px;font-family:inherit;transition:.18s;
+}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{
+  border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.10);outline:none;
+}
+.f input,.f select,.f textarea{width:100%;padding:11px 13px;border-radius:11px;background:#0b0b0b;
     border:1px solid rgba(255,255,255,.1);color:var(--txt);font-size:15px;appearance:none}
   .f select{background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23d4af37' stroke-width='1.6'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
   .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:rgba(212,175,55,.55)}
@@ -315,6 +328,340 @@
     .appt{padding:12px;gap:10px}
     .toolbar .btn{padding:10px 14px}
   }
+
+/* ============================================================
+   v2 TASARIM KATMANI — daha modern, daha ferah, mobil öncelikli
+   ============================================================ */
+:root{
+  --bg:#0a0a0c; --bg-2:#0e0e11;
+  --card:#141418; --card-2:#191920; --card-3:#1f1f27;
+  --line:rgba(255,255,255,.075); --line-2:rgba(255,255,255,.12);
+  --gold:#d4af37; --gold-2:#f2dfa6; --gold-3:rgba(212,175,55,.12);
+  --txt:#f4f1ea; --muted:#9a948a; --muted-2:#6f6a62;
+  --ok:#4cc46a; --warn:#e6a93c; --bad:#e0654f;
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --shadow:0 18px 40px -24px rgba(0,0,0,.9);
+  --controls-bg:linear-gradient(180deg,rgba(10,10,12,.96) 72%,rgba(10,10,12,0));
+}
+html,body{background:
+  radial-gradient(900px 420px at 12% -10%, rgba(212,175,55,.10), transparent 62%),
+  radial-gradient(700px 380px at 88% 0%, rgba(120,90,255,.06), transparent 60%),
+  var(--bg);}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.005em}
+
+/* ---------- üst bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;background:rgba(10,10,12,.82);
+  backdrop-filter:blur(18px) saturate(150%);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1080px;margin:0 auto;padding:10px 16px;gap:11px;display:flex;align-items:center}
+.topbar .mark{width:36px;height:36px}
+.tb-name{font-size:15px;font-weight:650;letter-spacing:.01em}
+.tb-sub{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2)}
+.tb-actions{gap:6px}
+.mini-link{
+  font-size:11.5px;letter-spacing:.04em;color:#cfc9bf;text-decoration:none;
+  padding:7px 11px;border:1px solid var(--line);border-radius:999px;transition:.2s;
+}
+.mini-link:hover{border-color:rgba(212,175,55,.5);color:var(--gold-2)}
+.icon-btn{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+
+/* ---------- içerik ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 120px}
+
+/* ---------- KPI kartları ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 18px}
+.stat{
+  position:relative;overflow:hidden;background:linear-gradient(160deg,var(--card-2),var(--card));
+  border:1px solid var(--line);border-radius:var(--r-md);padding:14px 14px 13px;
+}
+.stat::after{content:"";position:absolute;inset:0;background:radial-gradient(120px 60px at 100% 0,rgba(212,175,55,.10),transparent 70%);pointer-events:none}
+.stat b{font-family:'Inter',sans-serif;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--txt)}
+.stat span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-top:3px}
+.stat.gold b{color:var(--gold-2)}
+
+/* ---------- kontrol çubuğu ---------- */
+.toolbar{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-bottom:6px}
+.controls{display:flex;flex-direction:column;gap:9px;position:sticky;top:57px;z-index:30;
+  background:var(--controls-bg);padding:6px 0 10px}
+.tabs{
+  display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:999px;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:0 0 auto;border:0;background:transparent;color:#b9b3a9;font-size:12.5px;font-weight:550;
+  padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.18s;
+}
+.tabs button:hover{color:var(--txt);background:rgba(255,255,255,.05)}
+.tabs button.on{background:linear-gradient(140deg,#f3e2b0,#d4af37 60%,#b08f31);color:#171308;font-weight:700}
+.cnt-badge{display:inline-block;min-width:17px;padding:1px 5px;margin-left:4px;border-radius:999px;
+  background:rgba(212,175,55,.9);color:#171308;font-size:9.5px;font-weight:800;vertical-align:1px}
+.tabs button.on .cnt-badge{background:#171308;color:#f2dfa6}
+
+.search{
+  display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:11px 14px;transition:.2s;
+}
+.search:focus-within{border-color:rgba(212,175,55,.45);box-shadow:0 0 0 3px rgba(212,175,55,.10)}
+.search svg{color:var(--muted-2);flex:none}
+.search input{flex:1;border:0;background:transparent;color:var(--txt);font-size:14px;outline:none}
+
+/* ---------- hızlı işlemler ---------- */
+.quick{display:flex;gap:8px;align-items:center;width:100%;justify-content:flex-start}
+.quick .btn-gold{flex:0 0 auto;min-width:0;justify-content:center;padding:13px 22px}
+@media(max-width:620px){ .quick .btn-gold{flex:1 1 auto} }
+.quick .btn-gold{flex:0 0 auto;border-radius:var(--r-md);padding:13px 22px;font-size:13.5px}
+.quick .btn-ghost{border-radius:var(--r-md);padding:12px 14px;font-size:13px}
+.more{position:relative}
+.more summary{
+  list-style:none;width:46px;height:46px;display:grid;place-items:center;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);color:#cfc9bf;
+}
+.more summary::-webkit-details-marker{display:none}
+.more[open] summary{border-color:rgba(212,175,55,.5);color:var(--gold-2)}
+.more-menu{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:230px;padding:7px;
+  background:var(--card-2);border:1px solid var(--line-2);border-radius:16px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:2px;
+}
+.more-item{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;
+  border:0;border-radius:11px;background:transparent;color:var(--txt);font:inherit;font-size:13.5px;
+  text-decoration:none;cursor:pointer;
+}
+.more-item:hover{background:rgba(255,255,255,.06)}
+.more-item svg{color:var(--gold-2);flex:none}
+
+/* ---------- uyarı bandı ---------- */
+.banner{
+  display:flex;gap:10px;align-items:flex-start;background:rgba(230,169,60,.08);
+  border:1px solid rgba(230,169,60,.22);border-radius:var(--r-md);padding:12px 14px;margin:12px 0;
+  font-size:12.5px;color:#e8dcc2;
+}
+.banner svg{color:var(--warn);flex:none;margin-top:1px}
+
+/* ---------- randevu kartları ---------- */
+#list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.day-head{
+  display:flex;align-items:center;gap:9px;margin:16px 2px 2px;color:var(--muted-2);min-width:0;
+}
+.day-head h3{
+  font-size:14.5px !important;letter-spacing:.01em;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin:0;color:#d8d2c7;font-weight:600;
+}
+.day-head .cnt{margin-left:auto;font-size:10.5px;white-space:nowrap}
+.day-head::after{content:"";flex:1;height:1px;background:var(--line)}
+.appt{
+  display:flex;gap:12px;padding:13px 14px;border-radius:var(--r-md);overflow:hidden;
+  background:linear-gradient(165deg,var(--card-2),var(--card));
+  border:1px solid var(--line);transition:.2s;
+}
+.appt:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.appt.next{border-color:rgba(212,175,55,.45);box-shadow:0 0 0 1px rgba(212,175,55,.08) inset}
+.appt.over{border-color:rgba(224,101,79,.35)}
+.appt-time{
+  flex:0 0 60px;text-align:center;border-right:1px solid var(--line);padding-right:10px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.appt-time b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.appt-time span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin-top:2px}
+.appt-body{flex:1;min-width:0}
+.appt-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;font-weight:650}
+.appt-svc{font-size:12.5px;color:var(--muted);margin-top:2px}
+.appt-svc .price{color:var(--gold-2);font-weight:650}
+.appt-note{font-size:12px;color:#a9a29a;margin-top:6px;padding-left:9px;border-left:2px solid rgba(212,175,55,.4)}
+.pill{
+  font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;
+  border:1px solid var(--line-2);color:var(--muted);font-weight:600;
+}
+.pill.sms{color:#8fd39a;border-color:rgba(76,196,106,.35);background:rgba(76,196,106,.08)}
+.pill.staff{color:#a9bcf0;border-color:rgba(120,150,255,.28);background:rgba(120,150,255,.08)}
+.appt-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:550;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);
+  background:rgba(255,255,255,.03);color:#d6d0c6;text-decoration:none;cursor:pointer;font-family:inherit;
+  transition:.16s;
+}
+.chip:hover{background:rgba(255,255,255,.08);color:#fff}
+.chip.primary{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.42);color:var(--gold-2)}
+.chip.ok{background:rgba(76,196,106,.12);border-color:rgba(76,196,106,.32);color:#9fe0ae}
+.chip.bad{background:rgba(224,101,79,.10);border-color:rgba(224,101,79,.28);color:#f0a597}
+
+/* ---------- müşteri listesi ---------- */
+.cust-row{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+  background:linear-gradient(165deg,var(--card-2),var(--card));border:1px solid var(--line);
+  border-radius:var(--r-md);padding:12px 14px;margin-bottom:8px;color:inherit;font:inherit;transition:.18s;
+}
+.cust-row:hover{border-color:rgba(212,175,55,.42);transform:translateY(-1px)}
+.cust-av{
+  width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:linear-gradient(145deg,rgba(212,175,55,.22),rgba(212,175,55,.05));
+  border:1px solid rgba(212,175,55,.32);color:var(--gold-2);
+  font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;
+}
+.cust-nm{display:block;font-size:14.5px;font-weight:600;line-height:1.25}
+.cust-sub{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.cust-main{display:block}
+.cust-sum{font-size:14.5px;font-weight:700;color:var(--gold-2);font-variant-numeric:tabular-nums}
+.cust-cnt{font-size:10.5px;color:var(--muted-2)}
+
+/* ---------- modal / sheet ---------- */
+.modal{background:rgba(4,4,6,.66);backdrop-filter:blur(6px)}
+.sheet{
+  background:linear-gradient(180deg,var(--card-2),var(--bg-2));
+  border:1px solid var(--line-2);border-radius:22px 22px 0 0;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow:auto;box-shadow:0 -20px 60px -20px rgba(0,0,0,.9);
+}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.sheet-head h3{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0}
+.f label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
+.f input,.f select,.f textarea{
+  background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:12px 13px;
+  color:var(--txt);font-size:14.5px;transition:.18s;
+}
+.f input:focus,.f select:focus,.f textarea:focus{
+  border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.10);outline:none;
+}
+.f-hint{font-size:11.5px;color:var(--muted-2);line-height:1.55}
+.btn-gold{border-radius:12px;background:linear-gradient(140deg,#f3e2b0,#d4af37 58%,#b08f31);color:#171308;font-weight:700}
+.btn-ghost{border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);color:#ded8cd}
+.btn-ghost:hover{border-color:rgba(212,175,55,.45);color:var(--gold-2)}
+
+/* ---------- alt araçlar ---------- */
+.panel-foot{
+  display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin-top:26px;padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.panel-foot .btn{font-size:12px;padding:9px 12px;border-radius:11px}
+
+/* ---------- yüzen ekle ---------- */
+.fab-add{
+  position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:45;
+  width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;display:none;place-items:center;
+  background:linear-gradient(145deg,#f3e2b0,#d4af37 60%,#b08f31);color:#171308;
+  box-shadow:0 14px 30px -10px rgba(212,175,55,.6),0 6px 14px rgba(0,0,0,.5);
+}
+.fab-add:active{transform:scale(.96)}
+
+/* ---------- boş durum ---------- */
+.empty{
+  text-align:center;padding:46px 18px;color:var(--muted);
+  border:1px dashed var(--line-2);border-radius:var(--r-md);background:rgba(255,255,255,.015);
+}
+
+/* ---------- responsive ---------- */
+@media(max-width:860px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:620px){
+  .tabs{
+    flex-wrap:wrap;overflow:visible;border-radius:16px;padding:6px;gap:5px;
+  }
+  .tabs button{font-size:12px;padding:8px 11px}
+  .toast{bottom:calc(86px + env(safe-area-inset-bottom)) !important}
+  .wrap{padding:12px 12px 130px}
+  .topbar-in{padding:9px 12px}
+  .controls{top:55px}
+  .quick .btn-gold{font-size:13px;padding:13px 12px}
+  .quick .btn-ghost{display:none}
+  .fab-add{display:grid}
+  .tabs button{font-size:12px;padding:8px 11px}
+  .stat b{font-size:18px}
+  .stat{padding:12px}
+  .appt-time{flex-basis:54px}
+  .more-menu{min-width:210px}
+}
+@media(min-width:621px){
+  .fab-add{display:none}
+}
+
+@media(max-width:620px){
+  .quick .btn-gold{flex:1 1 auto !important}
+  .fab-add{display:grid !important}
+}
+/* ============================================================
+   AÇIK TEMA — altın vurgular korunur
+   ============================================================ */
+:root[data-theme="light"]{
+  --bg:#f5f2ea; --bg-2:#fffdf8;
+  --card:#ffffff; --card-2:#fffdf9; --card-3:#f4f0e6;
+  --line:rgba(28,22,8,.10); --line-2:rgba(28,22,8,.18);
+  --gold:#b08322; --gold-2:#8a6512; --gold-3:rgba(176,131,34,.14);
+  --txt:#1c1913; --muted:#6c665b; --muted-2:#8b8478;
+  --ok:#2f9c4e; --warn:#a97313; --bad:#b8442f;
+  --shadow:0 18px 40px -26px rgba(60,45,10,.55);
+  color-scheme: light;
+}
+:root[data-theme="light"] body{
+  background:
+    radial-gradient(900px 420px at 12% -10%, rgba(176,131,34,.13), transparent 62%),
+    radial-gradient(700px 380px at 88% 0%, rgba(120,90,255,.05), transparent 60%),
+    var(--bg);
+  color:var(--txt);
+}
+:root[data-theme="light"]{
+  --controls-bg:linear-gradient(180deg,rgba(245,242,234,.97) 72%,rgba(245,242,234,0));
+}
+:root[data-theme="light"] .topbar{background:rgba(245,242,234,.88)}
+:root[data-theme="light"] .tabs{background:rgba(28,22,8,.05);border-color:var(--line)}
+:root[data-theme="light"] .tabs button{color:#5f594d}
+:root[data-theme="light"] .tabs button:hover{background:rgba(28,22,8,.07);color:#1c1913}
+:root[data-theme="light"] .tabs button.on{color:#171308}
+:root[data-theme="light"] .stat,
+:root[data-theme="light"] .appt,
+:root[data-theme="light"] .cust-row{background:linear-gradient(165deg,#fffefb,#fffdf6);border-color:var(--line)}
+:root[data-theme="light"] .stat::after{opacity:.6}
+:root[data-theme="light"] .search{background:#fffefb;border-color:var(--line-2)}
+:root[data-theme="light"] .search input{color:var(--txt)}
+:root[data-theme="light"] .icon-btn,
+:root[data-theme="light"] .more summary{background:#fffefb;border-color:var(--line-2);color:#4a443a}
+:root[data-theme="light"] .more-menu{background:#fffefb;border-color:var(--line-2)}
+:root[data-theme="light"] .more-item{color:#2a2620}
+:root[data-theme="light"] .more-item:hover{background:rgba(28,22,8,.05)}
+:root[data-theme="light"] .mini-link{color:#4a443a;border-color:var(--line-2)}
+:root[data-theme="light"] .chip{background:rgba(28,22,8,.04);color:#453f34;border-color:var(--line-2)}
+:root[data-theme="light"] .chip:hover{background:rgba(28,22,8,.09);color:#1c1913}
+:root[data-theme="light"] .chip.primary{background:rgba(176,131,34,.16);border-color:rgba(176,131,34,.45);color:#8a6512}
+:root[data-theme="light"] .chip.ok{background:rgba(47,156,78,.12);border-color:rgba(47,156,78,.35);color:#257a3d}
+:root[data-theme="light"] .chip.bad{background:rgba(184,68,47,.10);border-color:rgba(184,68,47,.3);color:#a03a26}
+:root[data-theme="light"] .banner{background:rgba(176,131,34,.10);border-color:rgba(176,131,34,.30);color:#5a4a22}
+:root[data-theme="light"] .banner b{color:#4b3a10}
+:root[data-theme="light"] .banner button{color:#8b8478}
+:root[data-theme="light"] .toast{box-shadow:0 12px 30px -12px rgba(60,45,10,.5)}
+:root[data-theme="light"] .sheet{background:linear-gradient(180deg,#fffefb,#f8f4ec);border-color:var(--line-2)}
+:root[data-theme="light"] .modal{background:rgba(40,32,14,.38)}
+:root[data-theme="light"] .sheet input,
+:root[data-theme="light"] .sheet select,
+:root[data-theme="light"] .sheet textarea,
+:root[data-theme="light"] .f input,
+:root[data-theme="light"] .f select,
+:root[data-theme="light"] .f textarea{background:#fff;color:var(--txt);border-color:var(--line-2)}
+:root[data-theme="light"] .f input::placeholder,
+:root[data-theme="light"] .f textarea::placeholder{color:#a49c8e}
+:root[data-theme="light"] .btn-ghost{background:rgba(28,22,8,.03);border-color:var(--line-2);color:#413b30}
+:root[data-theme="light"] .btn-ghost:hover{border-color:rgba(176,131,34,.55);color:#8a6512}
+:root[data-theme="light"] .empty{background:rgba(28,22,8,.02);border-color:var(--line-2);color:var(--muted)}
+:root[data-theme="light"] .day-head h3{color:#3a352c}
+:root[data-theme="light"] .day-head::after{background:var(--line-2)}
+:root[data-theme="light"] .appt-time{border-color:var(--line)}
+:root[data-theme="light"] .appt-note{color:#6a6358;border-color:rgba(176,131,34,.45)}
+:root[data-theme="light"] .pill{color:#5f594d;border-color:var(--line-2)}
+:root[data-theme="light"] .hist-row{border-color:var(--line)}
+:root[data-theme="light"] .hist-d{color:#3f3a30}
+:root[data-theme="light"] .toast{background:#1c1913;color:#f7f3e8;border-color:rgba(212,175,55,.5)}
+:root[data-theme="light"] .lock-brand div b,
+:root[data-theme="light"] #lock h1{color:var(--txt)}
+:root[data-theme="light"] .key{background:#fff;border-color:var(--line-2);color:#1c1913}
+:root[data-theme="light"] .key:active{background:#f3eee2}
+:root[data-theme="light"] .dots i{border-color:rgba(176,131,34,.5)}
+:root[data-theme="light"] .fab-add{box-shadow:0 14px 30px -10px rgba(176,131,34,.55),0 6px 14px rgba(60,45,10,.25)}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2263.2 63.3 889.6 889.6%22%3E%3Cpath d=%22M493.00 917.34C491.07 917.16 484.32 916.52 478.00 915.92C433.38 911.71 386.38 897.36 345.00 875.29C306.28 854.65 275.44 831.46 240.94 797.02C206.28 762.42 182.08 729.83 158.51 686.00C135.80 643.78 118.61 591.30 112.33 545.00C109.75 525.91 109.73 477.63 112.31 457.07C124.02 363.53 165.92 280.84 236.31 212.35C296.62 153.66 374.00 114.12 454.00 101.11C477.58 97.27 487.30 96.51 512.00 96.53C561.37 96.59 603.57 104.78 649.50 123.21C743.09 160.76 816.99 229.38 862.01 320.50C883.26 363.52 897.86 412.32 902.98 457.50C906.22 486.07 906.22 529.25 902.97 553.55C896.18 604.38 876.12 660.61 848.29 706.87C824.28 746.76 800.06 778.03 771.88 805.53C749.58 827.28 731.81 841.66 707.97 857.23C670.19 881.90 634.82 897.58 594.49 907.52C562.77 915.34 517.60 919.71 493.00 917.34ZM556.50 902.12C620.88 892.28 677.79 866.88 730.50 824.47C778.54 785.81 821.20 732.50 850.51 674.50C871.97 632.05 886.88 582.97 890.91 541.50C895.03 499.05 891.43 453.70 880.41 409.50C858.61 322.04 813.95 251.30 743.00 191.82C733.67 184.00 715.20 171.19 701.37 162.96C653.44 134.42 605.83 117.99 550.46 110.88C528.46 108.06 492.12 107.82 472.50 110.38C392.55 120.78 319.73 154.26 257.50 209.23C186.84 271.65 140.84 355.90 127.01 448.24C120.19 493.78 122.37 542.54 133.13 585.50C134.24 589.90 137.64 601.15 140.71 610.50C177.31 722.23 258.96 817.74 361.30 868.54C397.86 886.68 439.07 898.96 478.50 903.44C497.00 905.54 538.76 904.84 556.50 902.12ZM542.35 728.01C518.44 725.37 499.21 718.45 482.50 706.50C464.01 693.27 450.87 676.88 425.98 636.00C402.68 597.73 396.16 588.24 385.57 577.12C362.62 553.01 334.40 545.79 303.50 556.12C287.99 561.30 273.83 570.45 258.25 585.37C253.71 589.72 250.00 592.83 250.00 592.29C250.00 590.17 260.81 576.09 268.80 567.81C292.30 543.43 319.84 532.41 368.50 527.94C387.55 526.20 397.69 523.60 411.16 517.02C436.45 504.67 455.26 476.78 459.16 445.83C464.47 403.76 434.71 356.52 393.96 342.35C377.81 336.73 378.08 336.75 300.51 336.10C231.83 335.53 228.51 335.42 228.17 333.67C227.98 332.66 228.10 330.73 228.44 329.36L229.07 326.89L313.78 327.27C387.84 327.60 399.75 327.87 408.43 329.35C422.43 331.75 437.00 335.58 447.37 339.59C484.50 353.93 508.41 386.21 510.67 425.06C512.58 457.81 498.58 487.85 472.12 507.79C457.70 518.65 433.80 529.26 417.58 532.00C414.24 532.56 409.98 533.28 408.12 533.58C403.99 534.26 404.89 535.23 411.74 537.45C418.91 539.78 430.24 547.38 437.77 554.92C445.17 562.33 455.47 577.57 467.56 599.00C498.81 654.36 516.29 679.46 534.11 694.52C546.73 705.19 559.67 712.03 574.00 715.62C582.75 717.81 625.25 718.72 638.90 717.00C695.90 709.85 738.99 656.04 738.99 592.00C738.99 566.81 733.81 547.57 722.38 530.32C709.91 511.48 692.24 501.00 672.98 501.00C658.70 501.00 645.44 506.49 627.93 519.66C610.43 532.83 596.01 549.92 586.62 568.66C576.56 588.71 573.68 612.88 578.67 635.32C579.51 639.07 579.99 642.34 579.75 642.59C578.98 643.35 573.35 631.83 571.16 625.00C564.13 603.16 566.15 583.28 577.64 561.00C587.16 542.54 605.51 522.17 634.00 498.48C657.20 479.18 663.43 473.40 671.84 463.36C689.53 442.27 697.43 422.98 697.37 401.00C697.35 391.11 696.96 388.38 694.60 381.51C690.86 370.63 686.27 363.44 678.22 355.85C669.83 347.93 658.28 341.76 646.36 338.84C638.59 336.94 634.56 336.66 613.50 336.59L589.50 336.50L588.94 396.00C588.45 448.30 588.17 456.23 586.65 461.50C582.64 475.41 574.92 487.53 563.93 497.13C557.69 502.59 545.53 511.00 543.88 511.00C543.43 511.00 542.93 476.91 542.77 435.25C542.44 349.53 542.79 353.43 534.52 344.23C527.62 336.56 519.05 333.83 498.50 332.76C493.67 332.51 493.50 332.40 493.50 329.50L493.50 326.50L576.50 326.50C652.49 326.50 660.43 326.66 670.50 328.34C711.05 335.14 735.77 353.53 743.93 383.00C746.73 393.11 746.75 407.82 743.98 417.84C737.88 439.85 721.59 459.96 696.40 476.60C689.82 480.95 682.54 485.40 680.23 486.50C677.92 487.60 676.02 488.75 676.01 489.05C676.01 489.35 681.74 490.12 688.75 490.77C703.93 492.16 715.37 494.91 727.20 499.99C753.15 511.15 771.69 529.54 782.04 554.39C795.67 587.11 791.45 629.67 771.42 661.58C749.34 696.75 713.43 719.93 669.94 727.06C661.24 728.49 553.88 729.29 542.35 728.01Z%22 fill=%22#d4af37%22 fill-rule=%22nonzero%22/%3E%3C/svg%3E">
 </head>
@@ -372,7 +719,7 @@
 
 
 <!-- ============ SMS HATIRLATMA AYARLARI ============ -->
-<div class="modal" id="smsModal">
+<div class="modal" id="smsModal" style="z-index:90">
   <div class="sheet">
     <div class="sheet-head">
       <h3>Otomatik SMS hatırlatma</h3>
@@ -419,8 +766,21 @@
   </div>
 </div>
 
+
+<!-- ============ KAYITLI MÜŞTERİ SEÇİCİ ============ -->
+<div class="modal" id="pickModal" style="z-index:90">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Kayıtlı müşteriden seç</h3>
+      <button class="icon-btn" id="pickClose" aria-label="Kapat">✕</button>
+    </div>
+    <input type="search" id="pickSearch" placeholder="İsim veya telefon ara" autocomplete="off" style="margin-top:12px">
+    <div id="pickList" style="margin-top:12px;max-height:52vh;overflow:auto"></div>
+  </div>
+</div>
+
 <!-- ============ MÜŞTERİ DETAY ============ -->
-<div class="modal" id="custModal">
+<div class="modal" id="custModal" style="z-index:90">
   <div class="sheet">
     <div class="sheet-head">
       <h3 id="custTitle">Müşteri</h3>
@@ -443,6 +803,9 @@
       </div>
       <div class="tb-actions">
         <a class="mini-link" href="index.html">Site</a>
+        <button class="icon-btn" id="themeBtn" title="Açık / koyu tema" aria-label="Tema değiştir">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+        </button>
         <button class="icon-btn" id="lockBtn" title="Kilitle" aria-label="Kilitle">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
         </button>
@@ -459,39 +822,56 @@
     </div>
 
     <div class="toolbar">
-      <div class="tabs" id="tabs">
-        <button class="on" data-tab="today">Bugün</button>
-        <button data-tab="pending">Onay Bekleyen <span class="cnt-badge" id="pendingCount">0</span></button>
-        <button data-tab="upcoming">Yaklaşan</button>
-        <button data-tab="all">Tümü</button>
-        <button data-tab="past">Geçmiş</button>
-        <button data-tab="customers">Müşteriler</button>
-        <button data-tab="remind">Hatırlatma <span class="cnt-badge" id="remindCount">0</span></button>
+      <div class="controls">
+        <div class="tabs" id="tabs">
+          <button class="on" data-tab="today">Bugün</button>
+          <button data-tab="pending">Onay <span class="cnt-badge" id="pendingCount">0</span></button>
+          <button data-tab="upcoming">Yaklaşan</button>
+          <button data-tab="remind">Hatırlatma <span class="cnt-badge" id="remindCount">0</span></button>
+          <button data-tab="customers">Müşteriler</button>
+          <button data-tab="past">Geçmiş</button>
+          <button data-tab="all">Tümü</button>
+        </div>
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="search" placeholder="İsim, telefon veya hizmet ara">
+        </div>
       </div>
-      <div class="search">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="search" placeholder="İsim veya telefon ara">
+
+      <div class="quick">
+        <button class="btn btn-gold" id="addBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+          Yeni Randevu
+        </button>
+        <button class="btn btn-ghost" id="quickRemind" title="1 saat içinde başlayan randevular">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          Hatırlat
+        </button>
+        <details class="more" id="moreMenu">
+          <summary aria-label="Diğer işlemler">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+          </summary>
+          <div class="more-menu">
+            <button class="more-item" id="pasteBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg>
+              WhatsApp'tan aktar
+            </button>
+            <button class="more-item" id="reportBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+              Aylık rapor
+            </button>
+            <button class="more-item" id="smsBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+              SMS hatırlatma
+            </button>
+            <button class="more-item" id="serverBtn">
+              <span class="srv-dot" id="serverState"></span>
+              Sunucu bağlantısı
+            </button>
+            <a class="more-item" href="index.html">Siteyi aç</a>
+          </div>
+        </details>
       </div>
-      <button class="btn btn-ghost" id="pasteBtn" title="WhatsApp mesajını yapıştırıp aktar">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg>
-        Aktar
-      </button>
-      <button class="btn btn-gold" id="addBtn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-        Yeni
-      </button>
-      <button class="btn btn-ghost" id="reportBtn" title="Aylık ciro ve hizmet raporu">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-        Rapor
-      </button>
-      <button class="btn btn-ghost" id="smsBtn" title="Otomatik SMS hatırlatma ayarları">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
-        SMS
-      </button>
-      <button class="btn btn-ghost" id="serverBtn" title="Hatırlatma sunucusuna bağlan">
-        <span class="srv-dot" id="serverState"></span>
-        Sunucu
-      </button>
     </div>
 
     <div class="banner" id="banner">
@@ -499,6 +879,10 @@
       <div id="bannerText">Randevular <b>bu telefonda</b> kayıtlıdır. <b>Sunucu</b> bağlarsanız siteden gelen talepler otomatik düşer.</div>
       <button id="bannerClose" aria-label="Kapat">✕</button>
     </div>
+
+    <button class="fab-add" id="fabAdd" aria-label="Yeni randevu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
 
     <div id="list"></div>
 
@@ -531,6 +915,10 @@
       <div class="modal-err" id="modalErr"></div>
       <div class="f">
         <label>Kayıtlı müşteri</label>
+        <button type="button" class="pick-btn" id="pickSavedBtn">
+          <span>👥 Kayıtlı müşterilerden seç</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
         <button type="button" class="pick-btn" id="pickContactBtn" style="margin-top:8px">
           <span id="pickContactLabel">📱 Telefondan kişi seç</span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
@@ -545,6 +933,7 @@
       <div class="f">
         <label for="mPhone">Telefon</label>
         <input id="mPhone" type="tel" placeholder="05XX XXX XX XX" inputmode="tel" autocomplete="off" required>
+        <div class="f-hint" id="mPhoneHint"></div>
       </div>
       <div class="f">
         <label for="mService">Hizmet</label>
@@ -847,6 +1236,7 @@ async function loadCustomersCloud(){
 }
 function saveCustomerCloud(name, phone){
   if (!supaOn()) return;
+  phone = normPhone(phone);          /* 05XXXXXXXXX tek biçim */
   const ctrl = ('AbortSignal' in window && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined;
   fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/save_customer', {
     method: 'POST', headers: supaHeaders(),
@@ -1075,6 +1465,11 @@ let lastRendered = [];
 
 function unlock(){
   askNotifyPermission();
+  try{
+    const d = new Date();
+    const sub = document.querySelector('.tb-sub');
+    if (sub) sub.textContent = d.toLocaleDateString('tr-TR', { weekday:'long', day:'numeric', month:'long' });
+  }catch(e){}
   document.getElementById('lock').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   appointments = load().map(normalize);
@@ -2397,6 +2792,52 @@ function renderCustomers(){
 }
 
 /* --- seçilen müşteriyi forma uygula --- */
+/* --- numara yazılınca rehberde ara: ismi öner, mevcut kayda bağla --- */
+let autoFilledName = '';
+function lookupCustomerByPhone(v){
+  const p = normPhone(v);
+  if (p.length < 11) return null;
+  return customerIndex().find(c => c.phone === p) || null;
+}
+function phoneHint(force){
+  const phoneEl = document.getElementById('mPhone');
+  const hintEl = document.getElementById('mPhoneHint');
+  const nameEl = document.getElementById('mName');
+  if (!phoneEl || !hintEl || !nameEl) return;
+  const raw = phoneEl.value;
+  const p = normPhone(raw);
+  if (p.length < 11){ hintEl.textContent = ''; return; }
+
+  const c = lookupCustomerByPhone(raw);
+  if (c){
+    const cur = nameEl.value.trim();
+    if (!cur || cur === autoFilledName){
+      nameEl.value = c.name || '';
+      autoFilledName = c.name || '';
+    }
+    const sel = document.getElementById('mCustomer');
+    if (sel) sel.value = c.phone;
+    hintEl.innerHTML = '✓ Kayıtlı müşteri: <b style="color:#9fd9ac">' + escapeHtml(c.name || '') + '</b>' +
+      ' · ' + c.count + ' randevu · bu kayda bağlanacak';
+    hintEl.style.color = '#9fd9ac';
+    if (!force && cur && c.name && cur.toLocaleLowerCase('tr') !== c.name.toLocaleLowerCase('tr')){
+      hintEl.innerHTML += '<br><span style="color:#e8b45f">Not: girilen ad farklı — kayıt mevcut müşteriye bağlanır, ad güncellenir.</span>';
+    }
+  } else {
+    const sel = document.getElementById('mCustomer');
+    if (sel) sel.value = '';
+    hintEl.textContent = 'Yeni müşteri olarak rehbere eklenecek';
+    hintEl.style.color = 'var(--muted)';
+    autoFilledName = '';
+  }
+}
+let phoneTimer = null;
+document.getElementById('mPhone').addEventListener('input', () => {
+  clearTimeout(phoneTimer);
+  phoneTimer = setTimeout(phoneHint, 220);
+});
+document.getElementById('mPhone').addEventListener('blur', () => phoneHint(true));
+
 function applyPickedCustomer(phone){
   const c = customers.find(x => x.phone === phone) || (customerIndex().find(x => x.phone === phone));
   const sel = document.getElementById('mCustomer');
@@ -2404,6 +2845,52 @@ function applyPickedCustomer(phone){
   if (sel) sel.value = c.phone;
   document.getElementById('mName').value = c.name || '';
   document.getElementById('mPhone').value = prettyPhone(c.phone);
+}
+
+/* --- paneldeki kayıtlı müşterilerden seç --- */
+function savedRows(filter){
+  let rows = customerIndex();
+  if (filter){
+    const qq = filter.toLocaleLowerCase('tr');
+    const dig = filter.replace(/\D/g,'');
+    rows = rows.filter(c => (c.name||'').toLocaleLowerCase('tr').includes(qq) || (dig && c.phone.includes(dig)));
+  }
+  rows.sort((a,b) => (b.lastVisit || b.updated_at || '').localeCompare(a.lastVisit || a.updated_at || '') || a.name.localeCompare(b.name,'tr'));
+  return rows;
+}
+function renderSavedList(filter){
+  const box = document.getElementById('pickList');
+  if (!box) return;
+  const rows = savedRows(filter).slice(0, 80);
+  const newRow = `<button class="cust-row" data-newcust="1">
+      <span class="cust-av">+</span>
+      <span class="cust-main"><span class="cust-nm">Yeni müşteri</span>
+      <span class="cust-sub">Ad ve telefonu elle gir</span></span></button>`;
+  if (!rows.length){
+    box.innerHTML = newRow + `<div class="empty" style="padding:22px 10px">Kayıtlı müşteri yok. İlk randevuyu elle gir; sonra burada görünür.</div>`;
+    return;
+  }
+  box.innerHTML = newRow + rows.map(c => `
+    <button class="cust-row" data-phone="${c.phone}">
+      <span class="cust-av">${escapeHtml(initials(c.name))}</span>
+      <span class="cust-main">
+        <span class="cust-nm">${escapeHtml(c.name || 'İsimsiz')}</span>
+        <span class="cust-sub">${escapeHtml(prettyPhone(c.phone))}${c.lastVisit ? ' · son: ' + c.lastVisit.split('-').reverse().slice(0,2).join('.') : ''}</span>
+      </span>
+      <span class="cust-right"><span class="cust-cnt">${c.count} randevu</span></span>
+    </button>`).join('');
+}
+function openSavedPicker(){
+  renderSavedList('');
+  const s = document.getElementById('pickSearch');
+  if (s) s.value = '';
+  document.getElementById('pickModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  loadCustomersCloud().then(() => renderSavedList(''));
+}
+function closeSavedPicker(){
+  document.getElementById('pickModal').classList.remove('open');
+  document.body.style.overflow = '';
 }
 
 /* --- telefonun kendi rehberinden kişi seç (Contact Picker API) --- */
@@ -2446,6 +2933,29 @@ async function pickFromDeviceContacts(){
   }
 }
 
+document.getElementById('pickSavedBtn').addEventListener('click', openSavedPicker);
+document.getElementById('pickClose').addEventListener('click', closeSavedPicker);
+document.getElementById('pickModal').addEventListener('click', e => { if (e.target.id === 'pickModal') closeSavedPicker(); });
+document.getElementById('pickSearch').addEventListener('input', e => renderSavedList(e.target.value.trim()));
+document.getElementById('pickList').addEventListener('click', e => {
+  const b = e.target.closest('[data-phone],[data-newcust]');
+  if (!b) return;
+  if (b.dataset.newcust){
+    const sel = document.getElementById('mCustomer'); if (sel) sel.value = '';
+    document.getElementById('mName').value = '';
+    document.getElementById('mPhone').value = '';
+    closeSavedPicker();
+    document.getElementById('mName').focus();
+    return;
+  }
+  applyPickedCustomer(b.dataset.phone);
+  closeSavedPicker();
+});
+
+if (!deviceContactsSupported()){
+  const _pc = document.getElementById('pickContactBtn');
+  if (_pc) _pc.classList.add('hidden');
+}
 document.getElementById('pickContactBtn').addEventListener('click', pickFromDeviceContacts);
 
 /* ---------------- otomatik SMS hatırlatma ayarları ---------------- */
@@ -2759,6 +3269,8 @@ document.getElementById('mDate').addEventListener('change', refreshManualTimes);
 
 function openModal(){
   document.getElementById('modalErr').classList.remove('show');
+  const _h = document.getElementById('mPhoneHint'); if (_h) _h.textContent = '';
+  autoFilledName = '';
   renderCustomerOptions();
   loadCustomersCloud();
   const d = new Date();
@@ -2780,6 +3292,38 @@ function closeModal(){
   modal.classList.remove('open');
   document.body.style.overflow = '';
 }
+/* ---------------- tema (koyu / açık) ---------------- */
+const THEME_KEY = 'rb_theme';
+const ICON_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>';
+const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.7 8.7 0 1 0 11.1 11.1z"/></svg>';
+function applyTheme(t){
+  const light = t === 'light';
+  document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+  try{ localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); }catch(e){}
+  const b = document.getElementById('themeBtn');
+  if (b) b.innerHTML = light ? ICON_MOON : ICON_SUN;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', light ? '#f5f2ea' : '#080808');
+}
+applyTheme((() => { try{ return localStorage.getItem(THEME_KEY) || 'dark'; }catch(e){ return 'dark'; } })());
+document.getElementById('themeBtn').addEventListener('click', () => {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+});
+
+/* v2: hızlı işlemler */
+document.getElementById('fabAdd').addEventListener('click', () => document.getElementById('addBtn').click());
+document.getElementById('quickRemind').addEventListener('click', () => {
+  const b = [...document.querySelectorAll('#tabs button')].find(x => x.dataset.tab === 'remind');
+  if (b) b.click();
+});
+document.getElementById('moreMenu').addEventListener('click', e => {
+  if (e.target.closest('.more-item')) document.getElementById('moreMenu').removeAttribute('open');
+});
+document.addEventListener('click', e => {
+  const m = document.getElementById('moreMenu');
+  if (m && m.open && !e.target.closest('#moreMenu')) m.removeAttribute('open');
+});
+
 document.getElementById('addBtn').addEventListener('click', openModal);
 document.getElementById('mCustomer').addEventListener('change', e => {
   const c = customers.find(x => x.phone === e.target.value);
@@ -2853,11 +3397,13 @@ document.getElementById('manualForm').addEventListener('submit', e => {
   appointments.push(appt);
   if (!save(appointments)) return;
   if (supaOn()) cloudInsert(appt, svc).then(ok => { if (!ok) toast('Buluta yazılamadı — yerel kaydedildi'); });
-  mergeCustomer(name, phone, true);
+  mergeCustomer(name, normPhone(phone), true);
   saveCustomerCloud(name, phone);
   document.getElementById('manualForm').reset();
   document.getElementById('mSms').checked = true;
   applyPickedCustomer('');
+  autoFilledName = '';
+  const _h2 = document.getElementById('mPhoneHint'); if (_h2) _h2.textContent = '';
   const _cl = document.getElementById('pickContactLabel');
   if (_cl) _cl.textContent = deviceContactsSupported() ? '📱 Telefondan kişi seç' : '📱 Bu tarayıcı desteklemiyor';
   renderCustomerOptions();

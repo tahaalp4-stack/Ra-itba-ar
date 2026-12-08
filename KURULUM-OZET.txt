@@ -1,0 +1,43 @@
+RAŞİT BAŞAR HAIR DESIGNER — SİTE + PANEL
+========================================
+Son güncelleme: 8 Aralık 2026
+
+DOSYALAR
+--------
+index.html      Müşteri sitesi (tek dosya, görseller gömülü)
+panel.html      Salon paneli (PIN + bulut şifresi)
+musteri-rehberi.sql        Müşteri rehberi tablosu + fonksiyonlar
+otomatik-hatirlatma.sql    (Opsiyonel) SMS ile otomatik hatırlatma
+supabase-kurulum.sql       İlk kurulum (tablo + RLS + panel fonksiyonları)
+SIFRE-KURTARMA.sql         Panel şifresi (owner_key) sıfırlama
+BILDIRIM-KURULUM.txt       ntfy / e-posta / hatırlatma notları
+
+YÜKLEME
+-------
+1) app.netlify.com/drop → zip'i sürükle (veya mevcut sitede Deploys → Deploy manually)
+2) Supabase → SQL Editor → supabase-kurulum.sql, musteri-rehberi.sql çalıştır
+3) Panel: panel.html?kod=RB-2026-KURULUM (ilk giriş) → PIN belirle
+   Sunucu düğmesi → owner_key (SQL'de belirlediğin şifre)
+
+MÜŞTERİ SİTESİ
+--------------
+• Koyu / açık tema (sağ üstteki güneş-ay düğmesi, cihazda hatırlanır)
+• Online randevu: hizmet, çalışan, tarih, saat; geçmiş tarih engelli
+• Dolu saatler buluttan çekilir; iptal/silmede 45 sn içinde açılır
+• Randevu sonrası otomatik WhatsApp mesajı + e-posta/push bildirimi
+• Telefon doğrulaması (11 hane), KVKK onayı
+• Konum, harita, çalışma saatleri (bugün vurgulu)
+• Alt kısımda tasarım imzası: Taha Sarıkabak
+
+PANEL
+-----
+• Bugün / Onay / Yaklaşan / Hatırlatma / Müşteriler / Geçmiş / Tümü
+• Koyu / açık tema (cihazda hatırlanır)
+• Yeni randevu: numara yazınca müşteri otomatik bulunur,
+  kayıtlı müşterilerden seçim, telefondan kişi seçme (Android),
+  aynı numara ikinci kayıt açmaz
+• Müşteriler sekmesi: toplam harcama, randevu sayısı, geçmiş
+• Hatırlatma sekmesi: 60 dk kala sesli/tarayıcı uyarısı,
+  tek dokunuşla WhatsApp hatırlatması
+• Bulut şifresiyle giriş (yeni cihazlar için)
+• Bildirim: ntfy push + e-posta + panel içi uyarı

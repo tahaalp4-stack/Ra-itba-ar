@@ -428,6 +428,11 @@
     <form id="manualForm">
       <div class="modal-err" id="modalErr"></div>
       <div class="f">
+        <label for="mCustomer">Kayıtlı müşteri</label>
+        <select id="mCustomer"><option value="">— Yeni müşteri —</option></select>
+        <div class="f-hint">Listeden seçersen ad ve telefon otomatik dolar.</div>
+      </div>
+      <div class="f">
         <label for="mName">Ad Soyad</label>
         <input id="mName" type="text" placeholder="Müşteri adı" autocomplete="off" required>
       </div>
@@ -670,6 +675,76 @@ function toast(msg){
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
+/* ---------------- müşteri rehberi ---------------- */
+const CUSTOMERS_KEY = 'rb_customers_v1';
+let customers = [];
+function normPhone(x){
+  let v = String(x || '').replace(/\D/g, '');
+  if (v.length === 10 && v[0] === '5') v = '0' + v;
+  return v;
+}
+function loadCustomersLocal(){
+  try { customers = JSON.parse(localStorage.getItem(CUSTOMERS_KEY) || '[]'); }
+  catch(e){ customers = []; }
+  if (!Array.isArray(customers)) customers = [];
+}
+function saveCustomersLocal(){
+  try { localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers)); } catch(e){}
+}
+function mergeCustomer(name, phone, bump){
+  const p = normPhone(phone), n = String(name || '').trim();
+  if (p.length < 10 || n.length < 2) return;
+  const i = customers.findIndex(c => c.phone === p);
+  if (i >= 0){
+    customers[i].name = n;
+    customers[i].visits = (customers[i].visits || 1) + (bump ? 1 : 0);
+    customers[i].updated_at = new Date().toISOString();
+  } else {
+    customers.push({ phone: p, name: n, visits: 1, updated_at: new Date().toISOString() });
+  }
+  saveCustomersLocal();
+  renderCustomerOptions();
+}
+function customerLabel(c){
+  const d = c.phone || '';
+  const pretty = d.length === 11 ? d.slice(0,4)+' '+d.slice(4,7)+' '+d.slice(7,9)+' '+d.slice(9) : d;
+  return `${c.name} · ${pretty}`;
+}
+function renderCustomerOptions(){
+  const sel = document.getElementById('mCustomer');
+  if (!sel) return;
+  const cur = sel.value;
+  const list = customers.slice().sort((a,b) => (b.updated_at||'').localeCompare(a.updated_at||'') || a.name.localeCompare(b.name,'tr'));
+  sel.innerHTML = '<option value="">— Yeni müşteri —</option>' +
+    list.map(c => `<option value="${c.phone}">${customerLabel(c)}${c.visits > 1 ? ' (' + c.visits + ')' : ''}</option>`).join('');
+  if (cur) sel.value = cur;
+}
+async function loadCustomersCloud(){
+  if (!supaReady()) return false;
+  try{
+    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_customers', {
+      method: 'POST', headers: supaHeaders(),
+      body: JSON.stringify({ p_key: supaOwnerKey() }),
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!res.ok) return false;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return false;
+    customers = rows.map(r => ({ phone: r.phone, name: r.name, visits: r.visits || 1, updated_at: r.updated_at || '' }));
+    saveCustomersLocal();
+    renderCustomerOptions();
+    return true;
+  }catch(e){ return false; }
+}
+function saveCustomerCloud(name, phone){
+  if (!supaOn()) return;
+  const ctrl = ('AbortSignal' in window && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined;
+  fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/save_customer', {
+    method: 'POST', headers: supaHeaders(),
+    body: JSON.stringify({ p_name: name, p_phone: phone }), signal: ctrl
+  }).catch(()=>{});
+}
+
 /* ---------------- yeni randevu bildirimi ---------------- */
 function notifyNew(list){
   const a = list[0] || {};
@@ -895,6 +970,8 @@ function unlock(){
   document.getElementById('app').classList.remove('hidden');
   appointments = load().map(normalize);
   render();
+  renderCustomerOptions();
+  loadCustomersCloud();
   if (getServer()) syncFromServer(true);
 }
 
@@ -2233,6 +2310,8 @@ document.getElementById('mDate').addEventListener('change', refreshManualTimes);
 
 function openModal(){
   document.getElementById('modalErr').classList.remove('show');
+  renderCustomerOptions();
+  loadCustomersCloud();
   const d = new Date();
   document.getElementById('mDate').value = toISO(d);
   if (!SALON.openDays.includes(d.getDay())){
@@ -2253,6 +2332,13 @@ function closeModal(){
   document.body.style.overflow = '';
 }
 document.getElementById('addBtn').addEventListener('click', openModal);
+document.getElementById('mCustomer').addEventListener('change', e => {
+  const c = customers.find(x => x.phone === e.target.value);
+  if (!c) return;
+  document.getElementById('mName').value = c.name;
+  const p = c.phone;
+  document.getElementById('mPhone').value = p.length === 11 ? `${p.slice(0,4)} ${p.slice(4,7)} ${p.slice(7,9)} ${p.slice(9)}` : p;
+});
 document.getElementById('modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
@@ -2318,8 +2404,11 @@ document.getElementById('manualForm').addEventListener('submit', e => {
   appointments.push(appt);
   if (!save(appointments)) return;
   if (supaOn()) cloudInsert(appt, svc).then(ok => { if (!ok) toast('Buluta yazılamadı — yerel kaydedildi'); });
+  mergeCustomer(name, phone, true);
+  saveCustomerCloud(name, phone);
   document.getElementById('manualForm').reset();
   document.getElementById('mSms').checked = true;
+  renderCustomerOptions();
   closeModal();
   render();
   toast('Randevu kaydedildi');
@@ -2614,6 +2703,16 @@ setInterval(() => {
 /* ---------------- başlat ---------------- */try{
   if (localStorage.getItem('rb_panel_banner') === 'off') document.getElementById('banner').classList.add('hidden');
 }catch(e){}
+
+loadCustomersLocal();
+renderCustomerOptions();
+setTimeout(() => {
+  loadCustomersCloud().then(ok => {
+    if (!ok && customers.length === 0){
+      appointments.forEach(a => { if (a && a.name && a.phone) mergeCustomer(a.name, a.phone, false); });
+    }
+  });
+}, 1200);
 
 window.addEventListener('storage', e => {
   if (e.key === STORE && !document.getElementById('app').classList.contains('hidden')){

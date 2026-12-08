@@ -1485,6 +1485,17 @@ Uygun ise onayınızı bekliyorum.`;
   /* panel kapalıyken de haber ver: e-posta + telefon push */
   try { bildirSalona(appt); } catch(e){}
 
+  /* müşteriyi rehbere kaydet (panelde listeden seçilebilsin) */
+  try {
+    if (supaOn()){
+      fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/save_customer', {
+        method: 'POST', headers: supaHeaders(),
+        body: JSON.stringify({ p_name: appt.name, p_phone: appt.phone }),
+        signal: AbortSignal.timeout(8000)
+      }).catch(()=>{});
+    }
+  } catch(e){}
+
   form.style.display = 'none';
   success.classList.add('show');
   success.scrollIntoView({behavior:'smooth', block:'center'});

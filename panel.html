@@ -170,6 +170,12 @@
   .hist-s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .hist-p{color:var(--gold-2);font-variant-numeric:tabular-nums}
   .hist-x{opacity:.45;text-decoration:line-through}
+  .pick-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:#0f0f11;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+    color:var(--text);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+  .pick-btn:hover{border-color:rgba(212,175,55,.5)}
+  .pick-btn .ph{color:var(--muted)}
+  .pick-btn svg{color:var(--gold-2);flex:none}
   .cust-actions{display:flex;gap:8px;margin-top:12px}
   .cust-actions .btn{flex:1;justify-content:center}
   .cust-sec{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
@@ -362,6 +368,8 @@
 </div>
 
 
+
+
 <!-- ============ MÜŞTERİ DETAY ============ -->
 <div class="modal" id="custModal">
   <div class="sheet">
@@ -468,9 +476,13 @@
     <form id="manualForm">
       <div class="modal-err" id="modalErr"></div>
       <div class="f">
-        <label for="mCustomer">Kayıtlı müşteri</label>
-        <select id="mCustomer"><option value="">— Yeni müşteri —</option></select>
-        <div class="f-hint">Listeden seçersen ad ve telefon otomatik dolar.</div>
+        <label>Kayıtlı müşteri</label>
+        <button type="button" class="pick-btn" id="pickContactBtn" style="margin-top:8px">
+          <span id="pickContactLabel">📱 Telefondan kişi seç</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        </button>
+        <select id="mCustomer" class="hidden"><option value="">— Yeni müşteri —</option></select>
+        <div class="f-hint">Telefon kişilerinden seç veya elle yaz. Kaydettiğinde müşteri rehbere eklenir.</div>
       </div>
       <div class="f">
         <label for="mName">Ad Soyad</label>
@@ -720,6 +732,8 @@ const CUSTOMERS_KEY = 'rb_customers_v1';
 let customers = [];
 function normPhone(x){
   let v = String(x || '').replace(/\D/g, '');
+  if (v.startsWith('0090')) v = v.slice(4);
+  else if (v.startsWith('90') && v.length >= 12) v = v.slice(2);
   if (v.length === 10 && v[0] === '5') v = '0' + v;
   return v;
 }
@@ -757,7 +771,8 @@ function renderCustomerOptions(){
   const list = customers.slice().sort((a,b) => (b.updated_at||'').localeCompare(a.updated_at||'') || a.name.localeCompare(b.name,'tr'));
   sel.innerHTML = '<option value="">— Yeni müşteri —</option>' +
     list.map(c => `<option value="${c.phone}">${customerLabel(c)}${c.visits > 1 ? ' (' + c.visits + ')' : ''}</option>`).join('');
-  if (cur) sel.value = cur;
+  if (cur && list.some(c => c.phone === cur)) sel.value = cur;
+  else if (cur) { sel.value = ''; }
 }
 async function loadCustomersCloud(){
   if (!supaReady()) return false;
@@ -2254,6 +2269,58 @@ function renderCustomers(){
     </button>`).join('');
 }
 
+/* --- seçilen müşteriyi forma uygula --- */
+function applyPickedCustomer(phone){
+  const c = customers.find(x => x.phone === phone) || (customerIndex().find(x => x.phone === phone));
+  const sel = document.getElementById('mCustomer');
+  if (!c){ if (sel) sel.value = ''; return; }
+  if (sel) sel.value = c.phone;
+  document.getElementById('mName').value = c.name || '';
+  document.getElementById('mPhone').value = prettyPhone(c.phone);
+}
+
+/* --- telefonun kendi rehberinden kişi seç (Contact Picker API) --- */
+function deviceContactsSupported(){
+  return !!(navigator.contacts && typeof navigator.contacts.select === 'function');
+}
+async function pickFromDeviceContacts(){
+  const lbl = document.getElementById('pickContactLabel');
+  if (!deviceContactsSupported()){
+    toast('Bu tarayıcı telefon rehberine erişemiyor. Android\'de Chrome ile deneyin.');
+    if (lbl) lbl.textContent = '📱 Bu tarayıcı desteklemiyor';
+    return;
+  }
+  try{
+    const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+    if (!picked || !picked.length) return;
+    const c = picked[0];
+    const name = (c.name && c.name[0] ? c.name[0] : '').trim();
+    const rawTel = (c.tel && c.tel[0]) ? c.tel[0] : '';
+    const phone = normPhone(rawTel);
+    if (phone.length < 11){
+      toast('Seçilen kişide geçerli cep numarası yok.');
+      return;
+    }
+    const known = customers.find(x => x.phone === phone) || customerIndex().find(x => x.phone === phone);
+    document.getElementById('mName').value = name || (known ? known.name : '');
+    document.getElementById('mPhone').value = prettyPhone(phone);
+    const sel = document.getElementById('mCustomer');
+    if (sel) sel.value = known ? phone : '';
+    if (lbl) lbl.textContent = (name || 'Kişi') + ' · ' + prettyPhone(phone);
+    if (!name){
+      document.getElementById('mName').focus();
+      toast('Kişide isim yok — adı elle yazın.');
+    } else {
+      toast('Kişi forma aktarıldı');
+    }
+  }catch(err){
+    if (String(err && err.name) === 'AbortError' || String(err && err.name) === 'InvalidStateError') return;
+    toast('Kişi seçilemedi: ' + (err && err.message ? err.message : 'izin verilmedi'));
+  }
+}
+
+document.getElementById('pickContactBtn').addEventListener('click', pickFromDeviceContacts);
+
 function openCustomer(phone){
   const c = enrichCustomer(customerIndex().find(x => x.phone === phone) || { phone, name: '', visits: 0 });
   const m = document.getElementById('custModal');
@@ -2289,10 +2356,7 @@ function openCustomer(phone){
     m.classList.remove('open');
     openModal();
     setTimeout(() => {
-      const sel = document.getElementById('mCustomer');
-      if (sel){ sel.value = c.phone; }
-      document.getElementById('mName').value = c.name || '';
-      document.getElementById('mPhone').value = prettyPhone(c.phone);
+      applyPickedCustomer(c.phone);
     }, 260);
   });
 
@@ -2579,6 +2643,9 @@ document.getElementById('manualForm').addEventListener('submit', e => {
   saveCustomerCloud(name, phone);
   document.getElementById('manualForm').reset();
   document.getElementById('mSms').checked = true;
+  applyPickedCustomer('');
+  const _cl = document.getElementById('pickContactLabel');
+  if (_cl) _cl.textContent = deviceContactsSupported() ? '📱 Telefondan kişi seç' : '📱 Bu tarayıcı desteklemiyor';
   renderCustomerOptions();
   closeModal();
   render();

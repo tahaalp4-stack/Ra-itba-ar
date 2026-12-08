@@ -146,6 +146,33 @@
   .chip svg{flex:0 0 auto}
 
   .empty{text-align:center;padding:50px 20px;color:var(--muted)}
+  /* --- müşteri rehberi --- */
+  .cust-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px;
+    color:inherit;font:inherit;transition:.18s}
+  .cust-row:hover{border-color:rgba(212,175,55,.45)}
+  .cust-av{width:38px;height:38px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;
+    border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.08);
+    font-family:'Cormorant Garamond',serif;font-size:15px;color:var(--gold-2)}
+  .cust-main{flex:1;min-width:0}
+  .cust-nm{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cust-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .cust-right{text-align:right;flex:0 0 auto}
+  .cust-sum{font-size:14px;font-weight:700;color:var(--gold-2);font-variant-numeric:tabular-nums}
+  .cust-cnt{font-size:11px;color:var(--muted)}
+  .cust-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 6px}
+  .cust-stat{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.02)}
+  .cust-stat b{display:block;font-size:17px;color:var(--gold-2);font-variant-numeric:tabular-nums}
+  .cust-stat span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .hist-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.07);font-size:13px}
+  .hist-row:last-child{border-bottom:0}
+  .hist-d{flex:0 0 74px;color:#cfcac1;font-variant-numeric:tabular-nums}
+  .hist-s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist-p{color:var(--gold-2);font-variant-numeric:tabular-nums}
+  .hist-x{opacity:.45;text-decoration:line-through}
+  .cust-actions{display:flex;gap:8px;margin-top:12px}
+  .cust-actions .btn{flex:1;justify-content:center}
+  .cust-sec{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:18px 0 4px}
   .empty svg{color:#3c382f;margin-bottom:14px}
   .empty p{font-size:13.5px;margin-bottom:6px}
   .empty small{font-size:11.5px;color:#5f5b53;display:block;line-height:1.7;margin-bottom:16px}
@@ -334,6 +361,18 @@
   </div>
 </div>
 
+
+<!-- ============ MÜŞTERİ DETAY ============ -->
+<div class="modal" id="custModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="custTitle">Müşteri</h3>
+      <button class="icon-btn" id="custClose" aria-label="Kapat">✕</button>
+    </div>
+    <div id="custBody"></div>
+  </div>
+</div>
+
 <!-- ============ PANEL ============ -->
 <div id="app" class="hidden">
   <div class="topbar">
@@ -369,6 +408,7 @@
         <button data-tab="upcoming">Yaklaşan</button>
         <button data-tab="all">Tümü</button>
         <button data-tab="past">Geçmiş</button>
+        <button data-tab="customers">Müşteriler</button>
       </div>
       <div class="search">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -2020,6 +2060,7 @@ function statusPill(s){
 function render(){
   updateStats();
   const listEl = document.getElementById('list');
+  if (tab === 'customers'){ renderCustomers(); return; }
   const today = toISO(new Date());
 
   let items = appointments.slice();
@@ -2139,6 +2180,136 @@ function nextAppointment(){
 function escapeHtml(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+
+/* ---------------- müşteri rehberi: liste + detay ---------------- */
+function priceNum(x){
+  const n = Number(String(x == null ? '' : x).replace(/[^\d]/g, ''));
+  return isNaN(n) ? 0 : n;
+}
+function prettyPhone(p){
+  const v = normPhone(p);
+  return v.length === 11 ? `${v.slice(0,4)} ${v.slice(4,7)} ${v.slice(7,9)} ${v.slice(9)}` : (p || '');
+}
+function initials(name){
+  return String(name || '?').trim().split(/\s+/).slice(0,2).map(w => w[0] || '').join('').toLocaleUpperCase('tr');
+}
+/* rehber + randevulardan birleşik müşteri listesi */
+function customerIndex(){
+  const map = new Map();
+  customers.forEach(c => {
+    const p = normPhone(c.phone);
+    if (!p) return;
+    map.set(p, { phone: p, name: c.name || '', visits: c.visits || 0, updated_at: c.updated_at || '' });
+  });
+  appointments.forEach(a => {
+    const p = normPhone(a.phone);
+    if (!p) return;
+    if (!map.has(p)) map.set(p, { phone: p, name: a.name || '', visits: 0, updated_at: '' });
+    const c = map.get(p);
+    if ((a.name || '').length > (c.name || '').length) c.name = a.name;
+  });
+  return [...map.values()].map(c => enrichCustomer(c));
+}
+function enrichCustomer(c){
+  const list = appointments.filter(a => normPhone(a.phone) === c.phone);
+  const active = list.filter(a => a.status !== 'cancelled');
+  const today = toISO(new Date());
+  /* "harcama" = tamamlanmış ziyaretler (geçmiş veya 'done'); gelecekteki randevular sayılmaz */
+  const total = active.filter(a => a.date < today || a.status === 'done')
+                      .reduce((s, a) => s + priceNum(a.price), 0);
+  const past = active.filter(a => a.date < today || a.status === 'done')
+                     .sort((x,y) => (y.date + y.time).localeCompare(x.date + x.time));
+  const upcoming = active.filter(a => a.date >= today && a.status !== 'done')
+                         .sort((x,y) => (x.date + x.time).localeCompare(y.date + y.time));
+  return Object.assign({}, c, {
+    list: list.slice().sort((x,y) => (y.date + y.time).localeCompare(x.date + x.time)),
+    total, count: active.length, past, upcoming,
+    lastVisit: past[0] ? past[0].date : '',
+    lastService: past[0] ? past[0].service : ''
+  });
+}
+function renderCustomers(){
+  const listEl = document.getElementById('list');
+  let rows = customerIndex();
+  if (query){
+    const qq = query.toLocaleLowerCase('tr');
+    rows = rows.filter(c => (c.name||'').toLocaleLowerCase('tr').includes(qq) || c.phone.includes(query.replace(/\D/g,'')));
+  }
+  rows.sort((a,b) => (b.lastVisit || b.updated_at || '').localeCompare(a.lastVisit || a.updated_at || '') || a.name.localeCompare(b.name,'tr'));
+  if (!rows.length){
+    listEl.innerHTML = `<div class="empty">Henüz kayıtlı müşteri yok.<br>Randevu oluşturuldukça rehber kendiliğinden dolar.</div>`;
+    return;
+  }
+  listEl.innerHTML = rows.map(c => `
+    <button class="cust-row" data-phone="${c.phone}">
+      <span class="cust-av">${escapeHtml(initials(c.name))}</span>
+      <span class="cust-main">
+        <span class="cust-nm">${escapeHtml(c.name || 'İsimsiz')}</span>
+        <span class="cust-sub">${escapeHtml(prettyPhone(c.phone))}${c.lastVisit ? ' · son: ' + c.lastVisit.split('-').reverse().join('.') : ''}</span>
+      </span>
+      <span class="cust-right">
+        <span class="cust-sum">${money(c.total)}</span>
+        <span class="cust-cnt">${c.count} randevu</span>
+      </span>
+    </button>`).join('');
+}
+
+function openCustomer(phone){
+  const c = enrichCustomer(customerIndex().find(x => x.phone === phone) || { phone, name: '', visits: 0 });
+  const m = document.getElementById('custModal');
+  document.getElementById('custTitle').textContent = c.name || 'Müşteri';
+  const wa = 'https://wa.me/9' + c.phone.replace(/^0/, '') + '?text=' + encodeURIComponent(`Merhaba ${c.name}, Raşit Başar Hair Designer'dan yazıyoruz.`);
+  const hist = c.list.length ? c.list.map(a => {
+    const [y,mo,d] = (a.date || '').split('-');
+    const cancelled = a.status === 'cancelled';
+    return `<div class="hist-row ${cancelled ? 'hist-x' : ''}">
+      <span class="hist-d">${d ? d + '.' + mo + '.' + y.slice(2) : '-'}</span>
+      <span class="hist-s">${a.time || ''} · ${escapeHtml(a.service || '')}${cancelled ? ' (iptal)' : ''}</span>
+      <span class="hist-p">${escapeHtml(a.price || '')}</span>
+    </div>`;
+  }).join('') : '<div class="hist-row" style="color:#6f6a63">Henüz randevu yok.</div>';
+
+  document.getElementById('custBody').innerHTML = `
+    <div style="font-size:13px;color:var(--muted)">${escapeHtml(prettyPhone(c.phone))}</div>
+    <div class="cust-actions">
+      <a class="btn btn-ghost" href="tel:${c.phone}">Ara</a>
+      <a class="btn btn-ghost" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="btn btn-gold" id="custNew">Yeni Randevu</button>
+    </div>
+    <div class="cust-stats">
+      <div class="cust-stat"><b>${money(c.total)}</b><span>Toplam harcama</span></div>
+      <div class="cust-stat"><b>${c.count}</b><span>Randevu</span></div>
+      <div class="cust-stat"><b>${c.lastVisit ? c.lastVisit.split('-').reverse().slice(0,2).join('.') : '—'}</b><span>Son ziyaret</span></div>
+      <div class="cust-stat"><b>${c.upcoming.length}</b><span>Yaklaşan</span></div>
+    </div>
+    <div class="cust-sec">Randevu geçmişi</div>
+    <div>${hist}</div>`;
+
+  document.getElementById('custNew').addEventListener('click', () => {
+    m.classList.remove('open');
+    openModal();
+    setTimeout(() => {
+      const sel = document.getElementById('mCustomer');
+      if (sel){ sel.value = c.phone; }
+      document.getElementById('mName').value = c.name || '';
+      document.getElementById('mPhone').value = prettyPhone(c.phone);
+    }, 260);
+  });
+
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+document.getElementById('custClose').addEventListener('click', () => {
+  document.getElementById('custModal').classList.remove('open');
+  document.body.style.overflow = '';
+});
+document.getElementById('custModal').addEventListener('click', e => {
+  if (e.target.id === 'custModal'){ e.currentTarget.classList.remove('open'); document.body.style.overflow = ''; }
+});
+document.getElementById('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-phone]');
+  if (b) openCustomer(b.dataset.phone);
+});
 
 /* ---------------- etkileşim ---------------- */
 document.getElementById('tabs').addEventListener('click', e => {

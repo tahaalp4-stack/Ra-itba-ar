@@ -50,3 +50,23 @@ Siteden kendi numaranızla bir randevu oluşturun:
   - E-posta gelmeli (Netlify ayarı yapıldıysa)
   - WhatsApp hazır mesajı açılmalı
 Gerçek bir randevu değilse panelden silmeyi unutmayın.
+
+------------------------------------------------------------------------
+4) 1 SAAT ÖNCE MÜŞTERİ HATIRLATMASI (ücretsiz yol)
+------------------------------------------------------------------------
+Panelde yeni sekme: "Hatırlatma"
+- Önümüzdeki 75 dakika içinde başlayacak randevular tek listede toplanır.
+- Sekmedeki sayı, henüz hatırlatılmamış randevu adedini gösterir.
+- Panel açıkken süre 60 dakikaya düşünce: sesli uyarı + tarayıcı bildirimi.
+- Satırdaki "Hatırlat" düğmesi WhatsApp'ı hazır mesajla açar; sen sadece
+  gönder'e basarsın. Sonrasında kayıt "Hatırlatma ✓" olur, sayaçtan düşer.
+
+NEDEN TAM OTOMATİK DEĞİL?
+Ücretsiz ve insan eli değmeden göndermenin tek yolu yok:
+- WhatsApp otomatik = Meta Business API (onay + ücretli şablon)
+- SMS = Netgsm/İletimerkezi hesabı (SMS başına ücret)
+- E-posta = müşteriden e-posta toplamak + ücretsiz servis hesabı gerekir
+
+Alternatif: otomatik-hatirlatma.sql, bir SMS hesabı olduğunda Supabase
+içinden her 5 dakikada bir kendiliğinden SMS atar (panelde "SMS" ekranından
+bilgileri gir, aç). Hesap açmadan çalışmaz.

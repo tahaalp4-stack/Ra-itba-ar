@@ -370,6 +370,55 @@
 
 
 
+
+<!-- ============ SMS HATIRLATMA AYARLARI ============ -->
+<div class="modal" id="smsModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Otomatik SMS hatırlatma</h3>
+      <button class="icon-btn" id="smsClose" aria-label="Kapat">✕</button>
+    </div>
+    <div class="f">
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0">
+        <input type="checkbox" id="smsEnabled" style="width:auto">
+        Randevudan <b>60 dk</b> önce otomatik SMS gönder
+      </label>
+    </div>
+    <div class="f">
+      <label for="smsProvider">Sağlayıcı</label>
+      <select id="smsProvider">
+        <option value="netgsm">Netgsm</option>
+        <option value="iletimerkezi">İletimerkezi</option>
+      </select>
+    </div>
+    <div id="smsNetgsm">
+      <div class="f"><label>Netgsm kullanıcı kodu</label><input id="smsUser" autocomplete="off"></div>
+      <div class="f"><label>Netgsm API şifresi</label><input id="smsPass" type="password" autocomplete="off"></div>
+      <div class="f"><label>Mesaj başlığı (msgheader)</label><input id="smsHeader" placeholder="Örn: RASITBASAR" autocomplete="off"></div>
+    </div>
+    <div id="smsIleti" class="hidden">
+      <div class="f"><label>İletimerkezi API key</label><input id="smsImKey" autocomplete="off"></div>
+      <div class="f"><label>İletimerkezi hash</label><input id="smsImHash" autocomplete="off"></div>
+      <div class="f"><label>Gönderici adı</label><input id="smsSender" autocomplete="off"></div>
+    </div>
+    <div class="f"><label>Kaç dakika önce?</label><input id="smsMinutes" type="number" min="15" max="1440" step="5" value="60"></div>
+    <div class="f">
+      <label>Mesaj şablonu</label>
+      <textarea id="smsTemplate" rows="3">{ad}, {tarih} saat {saat} randevunuzu hatırlatırız.</textarea>
+      <div class="f-hint">{ad} {tarih} {saat} otomatik dolar.</div>
+    </div>
+    <button class="btn btn-gold btn-block" id="smsSave">Kaydet</button>
+    <div class="f" style="margin-top:14px">
+      <label>Test SMS</label>
+      <div style="display:flex;gap:8px">
+        <input id="smsTestPhone" placeholder="0546 610 02 97" inputmode="tel" style="flex:1">
+        <button class="btn btn-ghost" id="smsTestBtn" type="button">Gönder</button>
+      </div>
+    </div>
+    <div class="f-hint" id="smsInfo"></div>
+  </div>
+</div>
+
 <!-- ============ MÜŞTERİ DETAY ============ -->
 <div class="modal" id="custModal">
   <div class="sheet">
@@ -417,6 +466,7 @@
         <button data-tab="all">Tümü</button>
         <button data-tab="past">Geçmiş</button>
         <button data-tab="customers">Müşteriler</button>
+        <button data-tab="remind">Hatırlatma <span class="cnt-badge" id="remindCount">0</span></button>
       </div>
       <div class="search">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -433,6 +483,10 @@
       <button class="btn btn-ghost" id="reportBtn" title="Aylık ciro ve hizmet raporu">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
         Rapor
+      </button>
+      <button class="btn btn-ghost" id="smsBtn" title="Otomatik SMS hatırlatma ayarları">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+        SMS
       </button>
       <button class="btn btn-ghost" id="serverBtn" title="Hatırlatma sunucusuna bağlan">
         <span class="srv-dot" id="serverState"></span>
@@ -2086,6 +2140,10 @@ function render(){
     else if (tab === 'pending') items = items.filter(a => a.status === 'pending');
     else if (tab === 'upcoming') items = items.filter(a => a.date >= today && a.status !== 'cancelled');
     else if (tab === 'past') items = items.filter(a => a.date < today || a.status === 'done');
+    else if (tab === 'remind') items = items.filter(a => {
+      const d = reminderMinutes(a);
+      return d !== null && d <= 75 && d >= -10;
+    });
   }
 
   if (query){
@@ -2167,7 +2225,7 @@ function render(){
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.8-.6a11 11 0 0 1-4.2-3.7c-.3-.5-.8-1.3-.8-2.4s.6-1.7.8-1.9c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.4-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.1 1.5 1.8 1 .9 1.7 1.1 2 1.3.2.1.4.1.6-.1l.8-1c.2-.2.3-.2.5-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.3z"/></svg>
               WhatsApp
             </a>
-            <a class="chip" href="https://wa.me/${wa}?text=${hatirlatmaMetni}" target="_blank" rel="noopener">
+            <a class="chip" data-remind="${a.id}" href="https://wa.me/${wa}?text=${hatirlatmaMetni}" target="_blank" rel="noopener">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
               Hatırlat
             </a>
@@ -2181,7 +2239,76 @@ function render(){
     });
   });
   listEl.innerHTML = html;
+  updateRemindCount();
 }
+
+/* ---------------- ücretsiz hatırlatma (WhatsApp, tek dokunuş) ---------------- */
+/* randevuya kaç dakika kaldı? (geçmişse null) */
+function reminderMinutes(a){
+  if (!a || !a.date || !a.time) return null;
+  if (a.status === 'cancelled' || a.status === 'done') return null;
+  const [y,m,d] = a.date.split('-').map(Number);
+  const [hh,mm] = a.time.split(':').map(Number);
+  const at = new Date(y, m-1, d, hh, mm, 0);
+  const diff = Math.round((at - new Date()) / 60000);
+  return diff;
+}
+function dueSoonList(windowMin){
+  const w = windowMin || 75;
+  return appointments
+    .filter(a => {
+      const d = reminderMinutes(a);
+      return d !== null && d <= w && d >= -10;
+    })
+    .sort((x,y) => (x.date + x.time).localeCompare(y.date + y.time));
+}
+function updateRemindCount(){
+  const el = document.getElementById('remindCount');
+  if (!el) return;
+  const n = dueSoonList().filter(a => !a.reminderSentAt).length;
+  el.textContent = n;
+  el.style.opacity = n ? '1' : '.35';
+}
+function markReminded(id){
+  const i = appointments.findIndex(a => a.id === id);
+  if (i < 0) return;
+  appointments[i].reminderSentAt = new Date().toISOString();
+  appointments[i].reminderChannel = 'whatsapp';
+  save(appointments);
+  toast('Hatırlatma gönderildi olarak işaretlendi');
+  setTimeout(() => { render(); updateRemindCount(); }, 600);
+}
+/* panel açıkken 60 dk kalanlar için sesli + tarayıcı uyarısı */
+const alertedReminders = new Set();
+function checkReminderAlerts(){
+  appointments.forEach(a => {
+    const d = reminderMinutes(a);
+    if (d === null || a.reminderSentAt) return;
+    if (d <= 60 && d > 45 && !alertedReminders.has(a.id)){
+      alertedReminders.add(a.id);
+      const t = `${a.name || 'Müşteri'} · ${a.time} · ${a.service || ''}`;
+      try{
+        if ('Notification' in window && Notification.permission === 'granted'){
+          new Notification('Randevuya 1 saat kaldı', { body: t, tag: 'rb-remind-' + a.id });
+        }
+      }catch(e){}
+      toast('⏰ Hatırlatma zamanı: ' + t);
+      try{
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx){ const ctx = new Ctx(); const o = ctx.createOscillator(); const g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination); o.frequency.value = 760;
+          g.gain.setValueAtTime(0.0001, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+          o.start(); o.stop(ctx.currentTime + 0.52);
+          setTimeout(() => { try{ ctx.close(); }catch(e){} }, 900);
+        }
+      }catch(e){}
+    }
+  });
+  updateRemindCount();
+}
+setInterval(() => { if (!document.getElementById('app').classList.contains('hidden')) checkReminderAlerts(); }, 60000);
 
 function nextAppointment(){
   const now = new Date();
@@ -2321,6 +2448,91 @@ async function pickFromDeviceContacts(){
 
 document.getElementById('pickContactBtn').addEventListener('click', pickFromDeviceContacts);
 
+/* ---------------- otomatik SMS hatırlatma ayarları ---------------- */
+async function smsRpc(fn, payload){
+  const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/' + fn, {
+    method: 'POST', headers: supaHeaders(), body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(12000)
+  });
+  const txt = await res.text();
+  if (!res.ok){
+    if (/yetkisiz/i.test(txt)) throw new Error('Bulut şifresi hatalı');
+    if (/does not exist|Could not find the function/i.test(txt)) throw new Error('SQL kurulumu eksik: otomatik-hatirlatma.sql çalıştırılmalı');
+    throw new Error('HTTP ' + res.status);
+  }
+  return txt ? JSON.parse(txt) : null;
+}
+function smsProviderUI(){
+  const p = document.getElementById('smsProvider').value;
+  document.getElementById('smsNetgsm').classList.toggle('hidden', p !== 'netgsm');
+  document.getElementById('smsIleti').classList.toggle('hidden', p !== 'iletimerkezi');
+}
+document.getElementById('smsProvider').addEventListener('change', smsProviderUI);
+
+async function openSms(){
+  document.getElementById('smsModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  const info = document.getElementById('smsInfo');
+  info.textContent = 'Yükleniyor...';
+  smsProviderUI();
+  if (!supaReady()){ info.textContent = 'Önce “Bulut şifresi ile giriş” yapın.'; return; }
+  try{
+    const s = await smsRpc('owner_sms_get', { p_key: supaOwnerKey() });
+    if (s){
+      document.getElementById('smsEnabled').checked = !!s.enabled;
+      document.getElementById('smsProvider').value = s.provider || 'netgsm';
+      document.getElementById('smsUser').value = s.username || '';
+      document.getElementById('smsPass').value = s.password || '';
+      document.getElementById('smsHeader').value = s.msgheader || '';
+      document.getElementById('smsImKey').value = s.im_key || '';
+      document.getElementById('smsImHash').value = s.im_hash || '';
+      document.getElementById('smsSender').value = s.sender || '';
+      document.getElementById('smsMinutes').value = s.minutes_before || 60;
+      document.getElementById('smsTemplate').value = s.template || '';
+    }
+    smsProviderUI();
+    info.textContent = s && s.enabled ? 'Otomatik hatırlatma açık.' : 'Otomatik hatırlatma kapalı.';
+  }catch(e){ info.textContent = e.message; }
+}
+async function saveSms(){
+  const info = document.getElementById('smsInfo');
+  if (!supaReady()){ info.textContent = 'Önce bulut girişi yapın.'; return; }
+  const p = {
+    enabled: document.getElementById('smsEnabled').checked,
+    provider: document.getElementById('smsProvider').value,
+    username: document.getElementById('smsUser').value.trim(),
+    password: document.getElementById('smsPass').value,
+    msgheader: document.getElementById('smsHeader').value.trim(),
+    im_key: document.getElementById('smsImKey').value.trim(),
+    im_hash: document.getElementById('smsImHash').value.trim(),
+    sender: document.getElementById('smsSender').value.trim(),
+    minutes_before: Number(document.getElementById('smsMinutes').value) || 60,
+    template: document.getElementById('smsTemplate').value
+  };
+  try{
+    await smsRpc('owner_sms_set', { p_key: supaOwnerKey(), p_data: p });
+    info.textContent = 'Kaydedildi. Her 5 dakikada bir kontrol edilir.';
+    toast('SMS ayarları kaydedildi');
+  }catch(e){ info.textContent = e.message; }
+}
+document.getElementById('smsBtn').addEventListener('click', openSms);
+document.getElementById('smsClose').addEventListener('click', () => {
+  document.getElementById('smsModal').classList.remove('open'); document.body.style.overflow = '';
+});
+document.getElementById('smsModal').addEventListener('click', e => {
+  if (e.target.id === 'smsModal'){ e.currentTarget.classList.remove('open'); document.body.style.overflow = ''; }
+});
+document.getElementById('smsSave').addEventListener('click', saveSms);
+document.getElementById('smsTestBtn').addEventListener('click', async () => {
+  const info = document.getElementById('smsInfo');
+  const ph = document.getElementById('smsTestPhone').value.trim();
+  if (ph.replace(/\D/g,'').length < 10){ info.textContent = 'Geçerli bir numara girin.'; return; }
+  try{
+    const r = await smsRpc('sms_test', { p_phone: ph });
+    info.textContent = typeof r === 'string' ? r : 'Test isteği gönderildi.';
+  }catch(e){ info.textContent = e.message; }
+});
+
 function openCustomer(phone){
   const c = enrichCustomer(customerIndex().find(x => x.phone === phone) || { phone, name: '', visits: 0 });
   const m = document.getElementById('custModal');
@@ -2390,6 +2602,8 @@ document.getElementById('search').addEventListener('input', e => {
 });
 
 document.getElementById('list').addEventListener('click', e => {
+  const rem = e.target.closest('[data-remind]');
+  if (rem){ markReminded(rem.dataset.remind); return; }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const id = b.dataset.id;

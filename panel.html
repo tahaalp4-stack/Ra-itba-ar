@@ -718,6 +718,41 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;letter-sp
 
 
 
+
+<!-- ============ WHATSAPP HATIRLATMA ============ -->
+<div class="modal" id="waModal" style="z-index:90">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>WhatsApp otomatik hatırlatma</h3>
+      <button class="icon-btn" id="waClose" aria-label="Kapat">✕</button>
+    </div>
+    <div class="f" style="margin-bottom:12px">
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0">
+        <input type="checkbox" id="waEnabled" style="width:auto">
+        Randevudan <b id="waMinLabel">60</b> dk önce WhatsApp mesajı gönder
+      </label>
+    </div>
+    <div class="f"><label>Phone Number ID</label><input id="waPhoneId" placeholder="Meta → WhatsApp → API Setup" autocomplete="off"></div>
+    <div class="f"><label>Kalıcı erişim anahtarı (token)</label><input id="waToken" type="password" placeholder="EAAG..." autocomplete="off"></div>
+    <div class="f"><label>Şablon adı</label><input id="waTemplate" placeholder="randevu_hatirlatma" autocomplete="off"></div>
+    <div class="f"><label>Şablon dili</label><input id="waLang" placeholder="tr" autocomplete="off"></div>
+    <div class="f"><label>Kaç dakika önce</label><input id="waMinutes" type="number" min="15" max="1440" step="5" value="60"></div>
+    <button class="btn btn-gold btn-block" id="waSave">Kaydet</button>
+    <div class="f" style="margin-top:14px">
+      <label>Test mesajı</label>
+      <div style="display:flex;gap:8px">
+        <input id="waTestPhone" placeholder="0546 610 02 97" inputmode="tel" style="flex:1">
+        <button class="btn btn-ghost" id="waTestBtn" type="button">Gönder</button>
+      </div>
+    </div>
+    <div class="f-hint" id="waInfo"></div>
+    <div class="f-hint" style="margin-top:10px">
+      Şablon 3 değişkenli olmalı: {{1}} ad, {{2}} tarih, {{3}} saat.
+      Meta → WhatsApp Manager → Message templates → yeni şablon (Utility).
+    </div>
+  </div>
+</div>
+
 <!-- ============ SMS HATIRLATMA AYARLARI ============ -->
 <div class="modal" id="smsModal" style="z-index:90">
   <div class="sheet">
@@ -859,6 +894,10 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;letter-sp
             <button class="more-item" id="reportBtn">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
               Aylık rapor
+            </button>
+            <button class="more-item" id="waBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.8-.6a11 11 0 0 1-4.2-3.7c-.3-.5-.8-1.3-.8-2.4s.6-1.7.8-1.9c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.4-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.1 1.5 1.8 1 .9 1.7 1.1 2 1.3.2.1.4.1.6-.1l.8-1c.2-.2.3-.2.5-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.3z"/></svg>
+              WhatsApp hatırlatma
             </button>
             <button class="more-item" id="smsBtn">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
@@ -3039,6 +3078,65 @@ document.getElementById('smsTestBtn').addEventListener('click', async () => {
   if (ph.replace(/\D/g,'').length < 10){ info.textContent = 'Geçerli bir numara girin.'; return; }
   try{
     const r = await smsRpc('sms_test', { p_phone: ph });
+    info.textContent = typeof r === 'string' ? r : 'Test isteği gönderildi.';
+  }catch(e){ info.textContent = e.message; }
+});
+
+/* ---------------- WhatsApp otomatik hatırlatma ayarları ---------------- */
+async function waOpen(){
+  const m = document.getElementById('waModal');
+  m.classList.add('open'); document.body.style.overflow = 'hidden';
+  const info = document.getElementById('waInfo');
+  info.textContent = 'Yükleniyor...';
+  if (!supaReady()){ info.textContent = 'Önce bulut şifresi ile giriş yapın.'; return; }
+  try{
+    const s = await smsRpc('owner_wa_get', { p_key: supaOwnerKey() });
+    if (s){
+      document.getElementById('waEnabled').checked = !!s.enabled;
+      document.getElementById('waPhoneId').value = s.phone_number_id || '';
+      document.getElementById('waToken').value = s.token || '';
+      document.getElementById('waTemplate').value = s.template_name || 'randevu_hatirlatma';
+      document.getElementById('waLang').value = s.template_lang || 'tr';
+      document.getElementById('waMinutes').value = s.minutes_before || 60;
+      document.getElementById('waMinLabel').textContent = s.minutes_before || 60;
+    }
+    info.textContent = (s && s.enabled) ? 'Otomatik WhatsApp hatırlatma açık.' : 'Kapalı — bilgileri girip açın.';
+  }catch(e){ info.textContent = e.message; }
+}
+async function waSave(){
+  const info = document.getElementById('waInfo');
+  if (!supaReady()){ info.textContent = 'Önce bulut girişi yapın.'; return; }
+  const data = {
+    enabled: document.getElementById('waEnabled').checked,
+    phone_number_id: document.getElementById('waPhoneId').value.trim(),
+    token: document.getElementById('waToken').value.trim(),
+    template_name: document.getElementById('waTemplate').value.trim() || 'randevu_hatirlatma',
+    template_lang: document.getElementById('waLang').value.trim() || 'tr',
+    minutes_before: Number(document.getElementById('waMinutes').value) || 60
+  };
+  try{
+    await smsRpc('owner_wa_set', { p_key: supaOwnerKey(), p_data: data });
+    info.textContent = 'Kaydedildi. Her 5 dakikada bir kontrol edilir.';
+    toast('WhatsApp ayarları kaydedildi');
+  }catch(e){ info.textContent = e.message; }
+}
+document.getElementById('waBtn').addEventListener('click', waOpen);
+document.getElementById('waClose').addEventListener('click', () => {
+  document.getElementById('waModal').classList.remove('open'); document.body.style.overflow = '';
+});
+document.getElementById('waModal').addEventListener('click', e => {
+  if (e.target.id === 'waModal'){ e.currentTarget.classList.remove('open'); document.body.style.overflow = ''; }
+});
+document.getElementById('waSave').addEventListener('click', waSave);
+document.getElementById('waMinutes').addEventListener('input', e => {
+  document.getElementById('waMinLabel').textContent = e.target.value || '60';
+});
+document.getElementById('waTestBtn').addEventListener('click', async () => {
+  const info = document.getElementById('waInfo');
+  const ph = document.getElementById('waTestPhone').value.trim();
+  if (ph.replace(/\D/g,'').length < 10){ info.textContent = 'Geçerli bir numara girin.'; return; }
+  try{
+    const r = await smsRpc('wa_test', { p_phone: ph });
     info.textContent = typeof r === 'string' ? r : 'Test isteği gönderildi.';
   }catch(e){ info.textContent = e.message; }
 });

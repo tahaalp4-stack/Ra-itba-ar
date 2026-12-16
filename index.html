@@ -767,7 +767,7 @@ section{scroll-margin-top:90px}
   "name": "Raşit Başar Hair Designer",
   "description": "Konya Selçuklu'da erkeklere özel saç tasarımı: saç kesimi, saç ve sakal kesimi, sakal kesimi, saç boyama, keratin bakım, perma ve röfle.",
   "telephone": "+90 546 610 02 97",
-  "url": "https://rasitbasar.netlify.app/",
+  "url": "https://rasitbasarhairdesigner.netlify.app/",
   "priceRange": "₺₺",
   "currenciesAccepted": "TRY",
   "address": {
@@ -1823,6 +1823,22 @@ Uygun ise onayınızı bekliyorum.`;
   }
   /* panel kapalıyken de haber ver: e-posta + telefon push */
   try { bildirSalona(appt); } catch(e){}
+
+  /* bildirimi SUNUCUDAN da gönder (tarayıcı engellese bile düşer) */
+  try {
+    if (supaOn()){
+      fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/notify_booking', {
+        method: 'POST', headers: supaHeaders(),
+        body: JSON.stringify({
+          p_name: appt.name, p_phone: appt.phone,
+          p_date: appt.date, p_time: appt.time,
+          p_service: (appt.service || '') + (appt.price ? ' (' + appt.price + ')' : ''),
+          p_note: appt.note || ''
+        }),
+        signal: AbortSignal.timeout(8000)
+      }).catch(()=>{});
+    }
+  } catch(e){}
 
   /* müşteriyi rehbere kaydet (panelde listeden seçilebilsin) */
   try {

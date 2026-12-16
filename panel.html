@@ -736,6 +736,13 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;letter-sp
     <div class="f"><label>Kalıcı erişim anahtarı (token)</label><input id="waToken" type="password" placeholder="EAAG..." autocomplete="off"></div>
     <div class="f"><label>Şablon adı</label><input id="waTemplate" placeholder="randevu_hatirlatma" autocomplete="off"></div>
     <div class="f"><label>Şablon dili</label><input id="waLang" placeholder="tr" autocomplete="off"></div>
+    <div class="f">
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0">
+        <input type="checkbox" id="waBookingOn" style="width:auto">
+        Yeni randevuda müşteriye otomatik "randevu oluşturuldu" mesajı gönder
+      </label>
+    </div>
+    <div class="f"><label>Kayıt mesajı şablonu</label><input id="waBookingTpl" placeholder="randevu_olusturuldu" autocomplete="off"></div>
     <div class="f"><label>Kaç dakika önce</label><input id="waMinutes" type="number" min="15" max="1440" step="5" value="60"></div>
     <button class="btn btn-gold btn-block" id="waSave">Kaydet</button>
     <div class="f" style="margin-top:14px">
@@ -811,6 +818,24 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;letter-sp
     </div>
     <input type="search" id="pickSearch" placeholder="İsim veya telefon ara" autocomplete="off" style="margin-top:12px">
     <div id="pickList" style="margin-top:12px;max-height:52vh;overflow:auto"></div>
+  </div>
+</div>
+
+
+<!-- ============ MÜŞTERİYE MESAJ ============ -->
+<div class="modal" id="msgModal" style="z-index:95">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Müşteriye randevu mesajı</h3>
+      <button class="icon-btn" id="msgClose" aria-label="Kapat">✕</button>
+    </div>
+    <div class="f-hint" style="margin-bottom:10px">Otomatik gönderilemedi. İstersen aşağıdaki metni elle gönderebilirsin.</div>
+    <textarea id="msgText" rows="9" style="width:100%;background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:12px 13px;color:var(--txt);font-size:14px;font-family:inherit"></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <a class="btn btn-gold" id="msgWa" href="#" target="_blank" rel="noopener" style="flex:1;justify-content:center;text-decoration:none">WhatsApp'tan Gönder</a>
+      <button class="btn btn-ghost" id="msgCopy" type="button">Kopyala</button>
+    </div>
+    <button class="btn btn-ghost" id="msgSkip" type="button" style="width:100%;margin-top:8px">Kapat</button>
   </div>
 </div>
 
@@ -998,6 +1023,7 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;letter-sp
         <textarea id="mNote" placeholder="Örn. WhatsApp'tan aldı, saç modeli tercihi..."></textarea>
       </div>
       <label class="check"><input type="checkbox" id="mSms" checked> Müşteri SMS hatırlatması istedi (1 saat önce)</label>
+      <label class="check"><input type="checkbox" id="mNotify" checked> Kaydettikten sonra müşteriye otomatik WhatsApp mesajı gönder</label>
       <button class="btn btn-gold" type="submit" style="width:100%">Randevuyu Kaydet</button>
     </form>
   </div>
@@ -3099,6 +3125,8 @@ async function waOpen(){
       document.getElementById('waLang').value = s.template_lang || 'tr';
       document.getElementById('waMinutes').value = s.minutes_before || 60;
       document.getElementById('waMinLabel').textContent = s.minutes_before || 60;
+      document.getElementById('waBookingOn').checked = s.booking_enabled !== false;
+      document.getElementById('waBookingTpl').value = s.booking_template_name || 'randevu_olusturuldu';
     }
     info.textContent = (s && s.enabled) ? 'Otomatik WhatsApp hatırlatma açık.' : 'Kapalı — bilgileri girip açın.';
   }catch(e){ info.textContent = e.message; }
@@ -3112,7 +3140,9 @@ async function waSave(){
     token: document.getElementById('waToken').value.trim(),
     template_name: document.getElementById('waTemplate').value.trim() || 'randevu_hatirlatma',
     template_lang: document.getElementById('waLang').value.trim() || 'tr',
-    minutes_before: Number(document.getElementById('waMinutes').value) || 60
+    minutes_before: Number(document.getElementById('waMinutes').value) || 60,
+    booking_enabled: document.getElementById('waBookingOn').checked,
+    booking_template_name: document.getElementById('waBookingTpl').value.trim() || 'randevu_olusturuldu'
   };
   try{
     await smsRpc('owner_wa_set', { p_key: supaOwnerKey(), p_data: data });
@@ -3433,6 +3463,88 @@ document.getElementById('mCustomer').addEventListener('change', e => {
 document.getElementById('modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
+/* ---------------- kayıt sonrası müşteriye mesaj ---------------- */
+function buildCustomerMessage(a){
+  /* Şablonla birebir aynı metin (5 değişken: ad, tarih, saat, hizmet, not) */
+  const [y,m,d] = (a.date || '').split('-');
+  const gunler = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  let tarih = a.date || '';
+  if (y && m && d){
+    tarih = `${d}.${m}.${y} ${gunler[new Date(Number(y), Number(m)-1, Number(d)).getDay()]}`;
+  }
+  const hizmet = (a.service || '') + (a.price ? ` (${a.price})` : '');
+  const not = (a.note || '').trim() || '-';
+  return [
+    `Merhaba ${a.name || ''},`,
+    ``,
+    `Randevunuz oluşturuldu.`,
+    `Tarih: ${tarih}`,
+    `Saat: ${a.time || ''}`,
+    `Hizmet: ${hizmet}`,
+    `Not: ${not}`,
+    ``,
+    `Adres: Yazır, Şht. Ali Vasfi Güney Cd. 10a D:e, Selçuklu / Konya`,
+    `Değişiklik için: 0546 610 02 97`,
+    ``,
+    `Raşit Başar Hair Designer`
+  ].join('\n');
+}
+function customerWaPhone(p){
+  let v = normPhone(p);
+  if (v.startsWith('0')) v = '9' + v;
+  return v;
+}
+/* --- kayıt mesajını Cloud API ile OTOMATİK gönder (WhatsApp açılmaz) --- */
+async function sendBookingMessageAuto(a){
+  if (!supaReady()) return { ok:false, msg:'Bulut şifresi yok — WhatsApp ayarları yapılamadı' };
+  try{
+    const r = await smsRpc('send_wa_booking', {
+      p_key: supaOwnerKey(),
+      p_name: a.name || '',
+      p_phone: normPhone(a.phone),
+      p_date: a.date,
+      p_time: a.time,
+      p_service: (a.service || '') + (a.price ? ' (' + a.price + ')' : ''),
+      p_note: (a.note || '').trim() || '-'
+    });
+    const txt = typeof r === 'string' ? r : JSON.stringify(r || '');
+    if (/^gonderildi/i.test(txt)) return { ok:true, msg:txt };
+    return { ok:false, msg:txt };
+  }catch(e){
+    return { ok:false, msg: e && e.message ? e.message : 'gönderilemedi' };
+  }
+}
+
+function openCustomerMessage(a){
+  const text = buildCustomerMessage(a);
+  const ta = document.getElementById('msgText');
+  ta.value = text;
+  const wa = document.getElementById('msgWa');
+  const phone = customerWaPhone(a.phone);
+  wa.href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  document.getElementById('msgModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  /* otomatik yönlendirme yok — yalnızca elle göndermek istersen düğmeye bas */
+}
+function closeCustomerMessage(){
+  document.getElementById('msgModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('msgClose').addEventListener('click', closeCustomerMessage);
+document.getElementById('msgSkip').addEventListener('click', closeCustomerMessage);
+document.getElementById('msgModal').addEventListener('click', e => { if (e.target.id === 'msgModal') closeCustomerMessage(); });
+document.getElementById('msgText').addEventListener('input', () => {
+  const t = document.getElementById('msgText').value;
+  const wa = document.getElementById('msgWa');
+  const m = wa.href.match(/wa\.me\/(\d+)/);
+  wa.href = `https://wa.me/${m ? m[1] : ''}?text=${encodeURIComponent(t)}`;
+});
+document.getElementById('msgCopy').addEventListener('click', async () => {
+  const t = document.getElementById('msgText').value;
+  try{ await navigator.clipboard.writeText(t); toast('Mesaj kopyalandı'); }
+  catch(e){ document.getElementById('msgText').select(); toast('Seçildi — Ctrl+C ile kopyalayın'); }
+});
+
 document.getElementById('manualForm').addEventListener('submit', e => {
   e.preventDefault();
   const err = document.getElementById('modalErr');
@@ -3508,6 +3620,18 @@ document.getElementById('manualForm').addEventListener('submit', e => {
   closeModal();
   render();
   toast('Randevu kaydedildi');
+  const _notify = document.getElementById('mNotify');
+  if (_notify && _notify.checked && normPhone(phone).length >= 10){
+    setTimeout(async () => {
+      const r = await sendBookingMessageAuto(appt);
+      if (r.ok){
+        toast('✓ Müşteriye WhatsApp mesajı gönderildi');
+      } else {
+        toast('Otomatik gönderilemedi: ' + r.msg);
+        openCustomerMessage(appt);   /* elle göndermek istersen diye hazır metin */
+      }
+    }, 500);
+  }
 });
 
 /* örnek veri */

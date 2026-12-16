@@ -903,6 +903,10 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;letter-sp
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
           Yeni Randevu
         </button>
+        <button class="btn btn-ghost" id="siteToggleBtn" title="Sitede randevu alımını aç/kapat">
+          <span class="srv-dot" id="siteDot"></span>
+          <span id="siteToggleText">Randevu alımı açık</span>
+        </button>
         <button class="btn btn-ghost" id="quickRemind" title="1 saat içinde başlayan randevular">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
           Hatırlat
@@ -3437,6 +3441,43 @@ applyTheme((() => { try{ return localStorage.getItem(THEME_KEY) || 'dark'; }catc
 document.getElementById('themeBtn').addEventListener('click', () => {
   applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
 });
+
+/* ---------------- site açık / kapalı ---------------- */
+let siteOpen = true;
+function paintSiteToggle(){
+  const dot = document.getElementById('siteDot');
+  const txt = document.getElementById('siteToggleText');
+  const btn = document.getElementById('siteToggleBtn');
+  if (!txt || !dot) return;
+  dot.style.background = siteOpen ? '#4cc46a' : '#e0654f';
+  dot.style.boxShadow = siteOpen ? '0 0 0 3px rgba(76,196,106,.2)' : '0 0 0 3px rgba(224,101,79,.2)';
+  txt.textContent = siteOpen ? 'Randevu alımı açık' : 'Randevu alımı KAPALI';
+  if (btn) btn.style.borderColor = siteOpen ? '' : 'rgba(224,101,79,.5)';
+}
+async function loadSiteStatus(){
+  try{
+    const r = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/site_status', {
+      method: 'POST', headers: supaHeaders(), body: '{}',
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!r.ok) return;
+    const v = await r.json();
+    siteOpen = (v === true || v === 'true' || v === 't');
+  }catch(e){}
+  paintSiteToggle();
+}
+async function toggleSite(){
+  if (!supaReady()){ toast('Önce bulut şifresi ile giriş yapın'); return; }
+  const next = !siteOpen;
+  try{
+    const r = await smsRpc('owner_site_set', { p_key: supaOwnerKey(), p_open: next });
+    siteOpen = (r === true || r === 'true' || r === 't' || r === next);
+    paintSiteToggle();
+    toast(siteOpen ? 'Site açıldı — randevu alınabilir' : 'Site kapatıldı — randevu alımı durdu');
+  }catch(e){ toast('Değiştirilemedi: ' + (e && e.message ? e.message : 'hata')); }
+}
+document.getElementById('siteToggleBtn').addEventListener('click', toggleSite);
+loadSiteStatus();
 
 /* v2: hızlı işlemler */
 document.getElementById('fabAdd').addEventListener('click', () => document.getElementById('addBtn').click());

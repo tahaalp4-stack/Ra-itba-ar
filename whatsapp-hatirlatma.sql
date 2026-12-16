@@ -85,7 +85,7 @@ begin
 
     perform net.http_post(
       url  := 'https://graph.facebook.com/v21.0/' || s.phone_number_id || '/messages',
-      body := v_body::text,
+      body := v_body,
       headers := jsonb_build_object(
         'Authorization', 'Bearer ' || s.token,
         'Content-Type', 'application/json'
@@ -161,7 +161,7 @@ begin
   );
   perform net.http_post(
     url := 'https://graph.facebook.com/v21.0/' || s.phone_number_id || '/messages',
-    body := v_body::text,
+    body := v_body,
     headers := jsonb_build_object('Authorization','Bearer '||s.token,'Content-Type','application/json')
   );
   return 'Test isteği gönderildi: ' || v_phone;
@@ -261,7 +261,7 @@ begin
 
   perform net.http_post(
     url  := 'https://graph.facebook.com/v21.0/' || s.phone_number_id || '/messages',
-    body := v_body::text,
+    body := v_body,
     headers := jsonb_build_object(
       'Authorization', 'Bearer ' || s.token,
       'Content-Type', 'application/json'

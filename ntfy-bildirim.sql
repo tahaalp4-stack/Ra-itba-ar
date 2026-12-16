@@ -59,14 +59,16 @@ begin
   );
 
   perform net.http_post(
-    url  := 'https://ntfy.sh/' || v_topic,
-    body := v_msg,
-    headers := jsonb_build_object(
-      'Title', 'Yeni randevu talebi',
-      'Priority', 'high',
-      'Tags', 'calendar,barber',
-      'Click', coalesce(v_panel,'')
+    url  := 'https://ntfy.sh',
+    body := jsonb_build_object(
+      'topic',    v_topic,
+      'message',  v_msg,
+      'title',    'Yeni randevu talebi',
+      'priority', 4,
+      'tags',     jsonb_build_array('calendar','barber'),
+      'click',    coalesce(v_panel,'')
     ),
+    headers := jsonb_build_object('Content-Type','application/json'),
     timeout_milliseconds := 12000
   );
 

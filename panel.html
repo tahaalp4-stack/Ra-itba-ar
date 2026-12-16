@@ -2653,6 +2653,7 @@ function render(){
       (a.service||'').toLocaleLowerCase('tr').includes(q));
   }
 
+  items = items.filter(a => !isHiddenPhone(a.phone));
   items.sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (query || tab === 'all' || tab === 'past') items.reverse();
 
@@ -2849,7 +2850,7 @@ function customerIndex(){
     const c = map.get(p);
     if ((a.name || '').length > (c.name || '').length) c.name = a.name;
   });
-  return [...map.values()].map(c => enrichCustomer(c));
+  return [...map.values()].filter(c => !isHiddenPhone(c.phone)).map(c => enrichCustomer(c));
 }
 function enrichCustomer(c){
   const list = appointments.filter(a => normPhone(a.phone) === c.phone);
@@ -3212,6 +3213,21 @@ document.getElementById('waTestBtn').addEventListener('click', async () => {
   }catch(e){ info.textContent = e.message; }
 });
 
+/* ---------------- silinenleri gizle (bulut silinemese bile geri gelmesin) ---------------- */
+const HIDDEN_KEY = 'rb_hidden_phones_v1';
+function hiddenPhones(){
+  try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]'); } catch(e){ return []; }
+}
+function hidePhone(p){
+  const v = normPhone(p), l = hiddenPhones();
+  if (v && !l.includes(v)){ l.push(v); try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(l)); } catch(e){} }
+}
+function unhidePhone(p){
+  const v = normPhone(p);
+  try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenPhones().filter(x => x !== v))); } catch(e){}
+}
+function isHiddenPhone(p){ return hiddenPhones().includes(normPhone(p)); }
+
 /* ---------------- müşteri silme (✕ + Evet/Hayır) ---------------- */
 let pendingDelete = null;
 function askDeleteCustomer(phone){
@@ -3238,6 +3254,7 @@ async function doDeleteCustomer(){
   closeDelModal();
 
   const apptIds = appointments.filter(a => normPhone(a.phone) === phone).map(a => a.id);
+  hidePhone(phone);                       /* bulut silinemese bile geri gelmesin */
   customers = customers.filter(c => normPhone(c.phone) !== phone);
   saveCustomersLocal();
   appointments = appointments.filter(a => normPhone(a.phone) !== phone);
@@ -3245,18 +3262,37 @@ async function doDeleteCustomer(){
   render();
   renderCustomerOptions();
 
-  if (supaReady()){
-    let hata = '';
-    try { await smsRpc('owner_delete_customer', { p_key: supaOwnerKey(), p_phone: phone }); }
-    catch(e){ hata = e && e.message ? e.message : 'bulut'; }
-    for (const id of apptIds){
-      try { await smsRpc('owner_delete', { p_key: supaOwnerKey(), p_id: id }); } catch(e){}
-    }
-    if (!hata) { try { await syncFromServer(true); } catch(e){} }
-    else toast('Yerel kayıt silindi (bulut: ' + hata + ')');
+  if (!supaReady()){
+    alert('Bulut bağlantısı yok.\n\nKayıt yalnızca bu cihazdan silindi ve gizlendi; sunucuda hâlâ duruyor.\nPanelde "Sunucu" düğmesinden bulut şifresini girip tekrar dene.');
+    return;
   }
-  toast('Müşteri silindi');
+
+  let hata = '';
+  try { await smsRpc('owner_delete_customer', { p_key: supaOwnerKey(), p_phone: phone }); }
+  catch(e){ hata = e && e.message ? e.message : 'müşteri silinemedi'; }
+  for (const id of apptIds){
+    try { await smsRpc('owner_delete', { p_key: supaOwnerKey(), p_id: id }); } catch(e){}
+  }
+
+  /* doğrulama: bulutta hâlâ var mı? */
+  let halaVar = false;
+  try {
+    const rows = await smsRpc('owner_customers', { p_key: supaOwnerKey() });
+    if (Array.isArray(rows)) halaVar = rows.some(r => normPhone(r.phone) === phone);
+    const ap = await smsRpc('owner_list', { p_key: supaOwnerKey() });
+    if (Array.isArray(ap)) halaVar = halaVar || ap.some(a => normPhone(a.phone) === phone);
+  } catch(e){ /* doğrulanamadı */ }
+
+  if (halaVar || hata){
+    alert('Buluttan silinemedi.\n\nSebep: ' + (hata || 'kayıt sunucuda hâlâ görünüyor') +
+          '\n\nKayıt bu cihazda gizlendi, listede görünmeyecek. Kalıcı silmek için bulut şifresinin doğru olduğundan emin ol (Sunucu düğmesi).');
+    return;
+  }
+  unhidePhone(phone);                     /* sunucuda temiz → gizlemeye gerek yok */
+  try { await syncFromServer(true); } catch(e){}
+  toast('Müşteri ve randevuları silindi');
 }
+
 document.getElementById('delNo').addEventListener('click', closeDelModal);
 document.getElementById('delYes').addEventListener('click', doDeleteCustomer);
 document.getElementById('delModal').addEventListener('click', e => { if (e.target.id === 'delModal') closeDelModal(); });

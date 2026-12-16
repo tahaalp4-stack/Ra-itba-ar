@@ -3073,9 +3073,10 @@ async function smsRpc(fn, payload){
   });
   const txt = await res.text();
   if (!res.ok){
-    if (/yetkisiz/i.test(txt)) throw new Error('Bulut şifresi hatalı');
-    if (/does not exist|Could not find the function/i.test(txt)) throw new Error('SQL kurulumu eksik: otomatik-hatirlatma.sql çalıştırılmalı');
-    throw new Error('HTTP ' + res.status);
+    const ham = (txt || '').replace(/\s+/g, ' ').slice(0, 160);
+    if (/yetkisiz/i.test(txt)) throw new Error('Bulut şifresi hatalı (' + ham + ')');
+    if (/does not exist|Could not find the function/i.test(txt)) throw new Error('Sunucuda fonksiyon bulunamadı (' + ham + ')');
+    throw new Error('HTTP ' + res.status + ' (' + ham + ')');
   }
   return txt ? JSON.parse(txt) : null;
 }
@@ -3284,8 +3285,8 @@ async function doDeleteCustomer(){
   } catch(e){ /* doğrulanamadı */ }
 
   if (halaVar || hata){
-    alert('Buluttan silinemedi.\n\nSebep: ' + (hata || 'kayıt sunucuda hâlâ görünüyor') +
-          '\n\nKayıt bu cihazda gizlendi, listede görünmeyecek. Kalıcı silmek için bulut şifresinin doğru olduğundan emin ol (Sunucu düğmesi).');
+    toast('Silindi (gizlendi). Bulut notu: ' + (hata || 'kayıt sunucuda görünüyor'), 6000);
+    console.warn('RB silme uyarısı:', hata, 'halaVar:', halaVar);
     return;
   }
   unhidePhone(phone);                     /* sunucuda temiz → gizlemeye gerek yok */

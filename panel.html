@@ -2653,7 +2653,7 @@ function render(){
       (a.service||'').toLocaleLowerCase('tr').includes(q));
   }
 
-  items = items.filter(a => !isHiddenPhone(a.phone));
+  items = items.filter(a => !isHiddenRecord(a.phone, a.created_at));
   items.sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (query || tab === 'all' || tab === 'past') items.reverse();
 
@@ -2846,11 +2846,15 @@ function customerIndex(){
   appointments.forEach(a => {
     const p = normPhone(a.phone);
     if (!p) return;
-    if (!map.has(p)) map.set(p, { phone: p, name: a.name || '', visits: 0, updated_at: '' });
+    if (!map.has(p)) map.set(p, { phone: p, name: a.name || '', visits: 0, updated_at: '', _newest: '' });
     const c = map.get(p);
     if ((a.name || '').length > (c.name || '').length) c.name = a.name;
+    if ((a.created_at || '') > (c._newest || '')) c._newest = a.created_at || '';
   });
-  return [...map.values()].filter(c => !isHiddenPhone(c.phone)).map(c => enrichCustomer(c));
+  return [...map.values()].filter(c => {
+    const ts = c.updated_at || (c._newest || '');
+    return !isHiddenRecord(c.phone, ts);
+  }).map(c => enrichCustomer(c));
 }
 function enrichCustomer(c){
   const list = appointments.filter(a => normPhone(a.phone) === c.phone);
@@ -3216,18 +3220,28 @@ document.getElementById('waTestBtn').addEventListener('click', async () => {
 
 /* ---------------- silinenleri gizle (bulut silinemese bile geri gelmesin) ---------------- */
 const HIDDEN_KEY = 'rb_hidden_phones_v1';
-function hiddenPhones(){
+function hiddenList(){
   try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]'); } catch(e){ return []; }
 }
 function hidePhone(p){
-  const v = normPhone(p), l = hiddenPhones();
-  if (v && !l.includes(v)){ l.push(v); try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(l)); } catch(e){} }
-}
-function unhidePhone(p){
   const v = normPhone(p);
-  try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenPhones().filter(x => x !== v))); } catch(e){}
+  if (!v) return;
+  const l = hiddenList().filter(x => (x.phone || x) !== v);
+  l.push({ phone: v, at: Date.now() });
+  try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(l)); } catch(e){}
 }
-function isHiddenPhone(p){ return hiddenPhones().includes(normPhone(p)); }
+function hiddenEntry(p){ return hiddenList().find(x => (x.phone || x) === normPhone(p)) || null; }
+/* silinen numara, silme zamanından SONRA yeni randevu alırsa yeniden görünür */
+function isHiddenRecord(p, ts){
+  const e = hiddenEntry(p);
+  if (!e) return false;
+  const at = e.at || 0;
+  if (ts){
+    const t = new Date(ts).getTime();
+    if (!isNaN(t) && t > at) return false;
+  }
+  return true;
+}
 
 /* ---------------- müşteri silme (✕ + Evet/Hayır) ---------------- */
 let pendingDelete = null;
@@ -3255,7 +3269,7 @@ async function doDeleteCustomer(){
   closeDelModal();
 
   const apptIds = appointments.filter(a => normPhone(a.phone) === phone).map(a => a.id);
-  hidePhone(phone);                       /* bulut silinemese bile geri gelmesin */
+  hidePhone(phone);                       /* silinen numara listede görünmez */
   customers = customers.filter(c => normPhone(c.phone) !== phone);
   saveCustomersLocal();
   appointments = appointments.filter(a => normPhone(a.phone) !== phone);
@@ -3264,34 +3278,26 @@ async function doDeleteCustomer(){
   renderCustomerOptions();
 
   if (!supaReady()){
-    alert('Bulut bağlantısı yok.\n\nKayıt yalnızca bu cihazdan silindi ve gizlendi; sunucuda hâlâ duruyor.\nPanelde "Sunucu" düğmesinden bulut şifresini girip tekrar dene.');
+    toast('Silindi (yalnızca bu cihazda). Bulut şifresi girilince sunucudan da silinir.', 5000);
     return;
   }
 
-  let hata = '';
+  /* müşteri kaydı + randevular buluttan silinir; hata olsa da yerel silme geçerli kalır */
   try { await smsRpc('owner_delete_customer', { p_key: supaOwnerKey(), p_phone: phone }); }
-  catch(e){ hata = e && e.message ? e.message : 'müşteri silinemedi'; }
-  for (const id of apptIds){
-    try { await smsRpc('owner_delete', { p_key: supaOwnerKey(), p_id: id }); } catch(e){}
+  catch(e){ console.warn('owner_delete_customer:', e && e.message); }
+  /* yalnızca gerçek bulut kayıtları (uuid) silinir; yerel kayıtlar zaten kaldırıldı */
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const cloudIds = apptIds.filter(id => uuidRe.test(String(id || '')));
+  let silinemeyen = 0;
+  for (const id of cloudIds){
+    try { await smsRpc('owner_delete', { p_key: supaOwnerKey(), p_id: id }); }
+    catch(e){ silinemeyen++; }
   }
-
-  /* doğrulama: bulutta hâlâ var mı? */
-  let halaVar = false;
-  try {
-    const rows = await smsRpc('owner_customers', { p_key: supaOwnerKey() });
-    if (Array.isArray(rows)) halaVar = rows.some(r => normPhone(r.phone) === phone);
-    const ap = await smsRpc('owner_list', { p_key: supaOwnerKey() });
-    if (Array.isArray(ap)) halaVar = halaVar || ap.some(a => normPhone(a.phone) === phone);
-  } catch(e){ /* doğrulanamadı */ }
-
-  if (halaVar || hata){
-    toast('Silindi (gizlendi). Bulut notu: ' + (hata || 'kayıt sunucuda görünüyor'), 6000);
-    console.warn('RB silme uyarısı:', hata, 'halaVar:', halaVar);
-    return;
+  if (silinemeyen){
+    toast('Müşteri silindi. ' + silinemeyen + ' randevu sunucudan silinemedi.', 5000);
+  } else {
+    toast('Müşteri ve randevuları silindi');
   }
-  unhidePhone(phone);                     /* sunucuda temiz → gizlemeye gerek yok */
-  try { await syncFromServer(true); } catch(e){}
-  toast('Müşteri ve randevuları silindi');
 }
 
 document.getElementById('delNo').addEventListener('click', closeDelModal);

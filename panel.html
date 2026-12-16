@@ -2653,7 +2653,7 @@ function render(){
       (a.service||'').toLocaleLowerCase('tr').includes(q));
   }
 
-  items = items.filter(a => !isHiddenRecord(a.phone, a.created_at));
+  items = items.filter(a => !isHiddenAppt(a));
   items.sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (query || tab === 'all' || tab === 'past') items.reverse();
 
@@ -2838,26 +2838,28 @@ function initials(name){
 /* rehber + randevulardan birleşik müşteri listesi */
 function customerIndex(){
   const map = new Map();
-  customers.forEach(c => {
-    const p = normPhone(c.phone);
-    if (!p) return;
-    map.set(p, { phone: p, name: c.name || '', visits: c.visits || 0, updated_at: c.updated_at || '' });
-  });
-  appointments.forEach(a => {
+  const gorunur = appointments.filter(a => !isHiddenAppt(a));
+
+  gorunur.forEach(a => {
     const p = normPhone(a.phone);
     if (!p) return;
-    if (!map.has(p)) map.set(p, { phone: p, name: a.name || '', visits: 0, updated_at: '', _newest: '' });
+    if (!map.has(p)) map.set(p, { phone: p, name: a.name || '', visits: 0, updated_at: '' });
     const c = map.get(p);
     if ((a.name || '').length > (c.name || '').length) c.name = a.name;
-    if ((a.created_at || '') > (c._newest || '')) c._newest = a.created_at || '';
   });
-  return [...map.values()].filter(c => {
-    const ts = c.updated_at || (c._newest || '');
-    return !isHiddenRecord(c.phone, ts);
-  }).map(c => enrichCustomer(c));
+
+  customers.forEach(c => {
+    const p = normPhone(c.phone);
+    if (!p || map.has(p)) return;
+    const e = hiddenEntry(p);
+    if (e && (e.ids || []).length) return;      /* silinen müşteri: görünür randevusu yoksa listede olmasın */
+    map.set(p, { phone: p, name: c.name || '', visits: c.visits || 0, updated_at: c.updated_at || '' });
+  });
+
+  return [...map.values()].map(c => enrichCustomer(c));
 }
 function enrichCustomer(c){
-  const list = appointments.filter(a => normPhone(a.phone) === c.phone);
+  const list = appointments.filter(a => normPhone(a.phone) === c.phone && !isHiddenAppt(a));
   const active = list.filter(a => a.status !== 'cancelled');
   const today = toISO(new Date());
   /* "harcama" = tamamlanmış ziyaretler (geçmiş veya 'done'); gelecekteki randevular sayılmaz */
@@ -3223,24 +3225,25 @@ const HIDDEN_KEY = 'rb_hidden_phones_v1';
 function hiddenList(){
   try { return JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]'); } catch(e){ return []; }
 }
-function hidePhone(p){
+function hiddenEntry(p){ return hiddenList().find(x => (x.phone || x) === normPhone(p)) || null; }
+/* silinen randevular KİMLİĞİNE göre gizlenir; aynı numaraya gelen YENİ randevu görünür kalır */
+function hidePhone(p, ids){
   const v = normPhone(p);
   if (!v) return;
   const l = hiddenList().filter(x => (x.phone || x) !== v);
-  l.push({ phone: v, at: Date.now() });
+  l.push({ phone: v, at: Date.now(), ids: (ids || []).map(String) });
   try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(l)); } catch(e){}
 }
-function hiddenEntry(p){ return hiddenList().find(x => (x.phone || x) === normPhone(p)) || null; }
-/* silinen numara, silme zamanından SONRA yeni randevu alırsa yeniden görünür */
-function isHiddenRecord(p, ts){
-  const e = hiddenEntry(p);
+function unhidePhone(p){
+  const v = normPhone(p);
+  try { localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenList().filter(x => (x.phone || x) !== v))); } catch(e){}
+}
+function isHiddenAppt(a){
+  const e = hiddenEntry(a && a.phone);
   if (!e) return false;
-  const at = e.at || 0;
-  if (ts){
-    const t = new Date(ts).getTime();
-    if (!isNaN(t) && t > at) return false;
-  }
-  return true;
+  const ids = e.ids || [];
+  if (!ids.length) return false;              /* eski biçim → gizleme yapma */
+  return ids.includes(String(a.id || ''));
 }
 
 /* ---------------- müşteri silme (✕ + Evet/Hayır) ---------------- */
@@ -3269,7 +3272,7 @@ async function doDeleteCustomer(){
   closeDelModal();
 
   const apptIds = appointments.filter(a => normPhone(a.phone) === phone).map(a => a.id);
-  hidePhone(phone);                       /* silinen numara listede görünmez */
+  hidePhone(phone, apptIds);               /* silinen randevular kimliğiyle gizlenir */
   customers = customers.filter(c => normPhone(c.phone) !== phone);
   saveCustomersLocal();
   appointments = appointments.filter(a => normPhone(a.phone) !== phone);
@@ -3786,6 +3789,7 @@ document.getElementById('manualForm').addEventListener('submit', e => {
   appointments.push(appt);
   if (!save(appointments)) return;
   if (supaOn()) cloudInsert(appt, svc).then(ok => { if (!ok) toast('Buluta yazılamadı — yerel kaydedildi'); });
+  unhidePhone(phone);                    /* yeni randevu → varsa gizlemeyi kaldır */
   mergeCustomer(name, normPhone(phone), true);
   saveCustomerCloud(name, phone);
   document.getElementById('manualForm').reset();

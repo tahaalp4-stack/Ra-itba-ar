@@ -3464,6 +3464,13 @@ document.getElementById('modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
 /* ---------------- kayıt sonrası müşteriye mesaj ---------------- */
+function trTarihUzun(iso){
+  const [y,m,d] = String(iso || '').split('-');
+  if (!y || !m || !d) return String(iso || '');
+  const gunler = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  return `${d}.${m}.${y} ${gunler[new Date(Number(y), Number(m)-1, Number(d)).getDay()]}`;
+}
+
 function buildCustomerMessage(a){
   /* Şablonla birebir aynı metin (5 değişken: ad, tarih, saat, hizmet, not) */
   const [y,m,d] = (a.date || '').split('-');
@@ -3502,7 +3509,7 @@ async function sendBookingMessageAuto(a){
       p_key: supaOwnerKey(),
       p_name: a.name || '',
       p_phone: normPhone(a.phone),
-      p_date: a.date,
+      p_tarih: trTarihUzun(a.date),
       p_time: a.time,
       p_service: (a.service || '') + (a.price ? ' (' + a.price + ')' : ''),
       p_note: (a.note || '').trim() || '-'

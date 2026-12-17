@@ -31,45 +31,23 @@ end;
 $fn$;
 
 select 'A) YARDIMCI KURULDU' as sonuc;
-create or replace function public.send_wa_booking_public(
-  p_name text, p_phone text, p_date date, p_tarih text,
-  p_time text, p_service text, p_note text)
+create or replace function public.send_wa_booking_public(p_name text, p_phone text, p_date date, p_tarih text, p_time text, p_service text, p_note text)
 returns text language plpgsql security definer set search_path = public as $fn$
-declare
-  s public.wa_settings;
-  v_izin boolean;
-  v_params jsonb;
-  v_sonuc text;
+declare s public.wa_settings; v_izin boolean; v_params jsonb;
 begin
   select * into s from public.wa_settings where id = 1;
-  if s is null or not s.enabled or not coalesce(s.booking_enabled, true) then
-    return 'kapali';
-  end if;
-  select a.sms into v_izin from public.appointments a
-   where a.phone = p_phone and a.date = p_date and a.time = p_time limit 1;
+  if s is null or not s.enabled or not coalesce(s.booking_enabled, true) then return 'kapali'; end if;
+  select a.sms into v_izin from public.appointments a where a.phone = p_phone and a.date = p_date and a.time = p_time limit 1;
   if v_izin is null then return 'hata: kayit yok'; end if;
   if not v_izin then return 'kapali: izin yok'; end if;
-  if exists (select 1 from public.appointments a
-             where a.phone = p_phone and a.date = p_date and a.time = p_time
-               and a.created_msg_sent_at is not null) then
-    return 'zaten gonderildi';
-  end if;
-  v_params := jsonb_build_array(
-    jsonb_build_object('type','text','text', coalesce(p_name,'')),
-    jsonb_build_object('type','text','text', coalesce(p_tarih,'')),
-    jsonb_build_object('type','text','text', coalesce(p_time,'')),
-    jsonb_build_object('type','text','text', coalesce(p_service,'')),
-    jsonb_build_object('type','text','text', coalesce(nullif(btrim(p_note),''), '-'))
-  );
-  v_sonuc := public.wa_send_template(p_phone, coalesce(nullif(s.booking_template_name,''), s.template_name), v_params);
-  update public.appointments set created_msg_sent_at = now()
-   where phone = p_phone and date = p_date and time = p_time;
-  return v_sonuc;
+  if exists (select 1 from public.appointments a where a.phone = p_phone and a.date = p_date and a.time = p_time and a.created_msg_sent_at is not null) then return 'zaten gonderildi'; end if;
+  v_params := jsonb_build_array(jsonb_build_object('type','text','text', coalesce(p_name,'')), jsonb_build_object('type','text','text', coalesce(p_tarih,'')), jsonb_build_object('type','text','text', coalesce(p_time,'')), jsonb_build_object('type','text','text', coalesce(p_service,'')), jsonb_build_object('type','text','text', coalesce(nullif(btrim(p_note),''), '-')));
+  update public.appointments set created_msg_sent_at = now() where phone = p_phone and date = p_date and time = p_time;
+  return public.wa_send_template(p_phone, coalesce(nullif(s.booking_template_name,''), s.template_name), v_params);
 end;
 $fn$;
-
+select 'B) KURULUM TAMAM' as sonuc;
 grant execute on function public.wa_send_template(text, text, jsonb) to anon, authenticated;
 grant execute on function public.send_wa_booking_public(text, text, date, text, text, text, text) to anon, authenticated;
 notify pgrst, 'reload schema';
-
-select 'B) KURULUM TAMAM' as sonuc;
+select 'C) IZINLER TAMAM' as sonuc;

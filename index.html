@@ -1576,7 +1576,7 @@ async function loadRemoteBusy(iso, force){
     if (!force && hit && (Date.now() - hit.t) < BUSY_TTL) return hit;
     try{
       const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/busy_for', {
-        method: 'POST',
+        method: 'POST', keepalive: true,
         headers: supaHeaders(),
         body: JSON.stringify({ p_date: iso }),
         signal: AbortSignal.timeout(7000)
@@ -1645,6 +1645,33 @@ function slotConflict(slot, dur, busy, staffName, candidates){
 
 function selectedService(){
   return SALON.services.find(s => s.id === svcSelect.value) || SALON.services[0];
+}
+
+
+/* ---------- siteden gelen randevuda müşteriye otomatik WhatsApp ---------- */
+function trTarihUzun(iso){
+  const [y,m,d] = String(iso || '').split('-');
+  if (!y || !m || !d) return String(iso || '');
+  const gunler = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  return `${d}.${m}.${y} ${gunler[new Date(Number(y), Number(m)-1, Number(d)).getDay()]}`;
+}
+function sendCustomerBookingWa(appt){
+  try{
+    if (typeof supaOn !== 'function' || !supaOn()) return;
+    fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/send_wa_booking_public', {
+      method: 'POST', headers: supaHeaders(), keepalive: true,
+      body: JSON.stringify({
+        p_name: appt.name || '',
+        p_phone: appt.phone,
+        p_date: appt.date,
+        p_tarih: trTarihUzun(appt.date),
+        p_time: appt.time,
+        p_service: (appt.service || '') + (appt.price ? ' (' + appt.price + ')' : ''),
+        p_note: (appt.note || '').trim() || '-'
+      }),
+      signal: AbortSignal.timeout(10000)
+    }).catch(()=>{});
+  }catch(e){}
 }
 
 function renderSlots(){
@@ -1921,7 +1948,7 @@ Uygun ise onayınızı bekliyorum.`;
       : 'Otomatik açılmadıysa yukarıdaki <b style="color:#e8b45f">“WhatsApp ile Gönder”</b> düğmesine dokunun.';
   }
   if (supaOn()){
-    pushToSupabase(appt, svc, null);
+    pushToSupabase(appt, svc, null).then(() => sendCustomerBookingWa(appt)).catch(()=>{});
   } else {
     pushToServer(appt);
   }
@@ -1932,7 +1959,7 @@ Uygun ise onayınızı bekliyorum.`;
   try {
     if (supaOn()){
       fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/notify_booking', {
-        method: 'POST', headers: supaHeaders(),
+        method: 'POST', keepalive: true, headers: supaHeaders(), keepalive: true,
         body: JSON.stringify({
           p_name: appt.name, p_phone: appt.phone,
           p_date: appt.date, p_time: appt.time,
@@ -1948,7 +1975,7 @@ Uygun ise onayınızı bekliyorum.`;
   try {
     if (supaOn()){
       fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/save_customer', {
-        method: 'POST', headers: supaHeaders(),
+        method: 'POST', keepalive: true, headers: supaHeaders(), keepalive: true,
         body: JSON.stringify({ p_name: appt.name, p_phone: appt.phone }),
         signal: AbortSignal.timeout(8000)
       }).catch(()=>{});
@@ -1975,7 +2002,7 @@ async function pushToSupabase(appt, svc, noteEl){
   if (!supaOn()) return false;
   try{
     const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/appointments', {
-      method: 'POST',
+      method: 'POST', keepalive: true,
       headers: supaHeaders({ 'Prefer': 'return=minimal' }),
       body: JSON.stringify({
         name: appt.name,
@@ -2256,7 +2283,7 @@ function bildirSalona(a){
       /* Bildirime dokununca doğrudan panel açılsın */
       const panelUrl = location.origin.replace(/\/$/, '') + '/panel.html';
       fetch('https://ntfy.sh/' + encodeURIComponent(BILDIRIM.ntfyTopic), {
-        method: 'POST',
+        method: 'POST', keepalive: true,
         headers: {
           'Title': 'Yeni randevu talebi',
           'Priority': 'high',

@@ -1043,6 +1043,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .pill.msg.bad{color:#f0a597;border-color:rgba(224,101,79,.35);background:rgba(224,101,79,.1)}
 .pill.msg.warn{color:#e8c06a;border-color:rgba(230,169,60,.4);background:rgba(230,169,60,.1)}
 
+
+/* ---------- gelen mesajlar ---------- */
+.msg-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+  background:linear-gradient(165deg,var(--card-2),var(--card));border:1px solid var(--line);
+  border-radius:16px;padding:12px 14px;margin-bottom:8px;color:inherit;font:inherit}
+.msg-row:hover{border-color:rgba(212,175,55,.4)}
+.msg-av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3);color:var(--gold-2);font-weight:700}
+.msg-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.msg-nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-prev{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-time{font-size:10.5px;color:var(--muted-2);flex:none}
+.msg-back{background:none;border:0;color:var(--gold-2);font:inherit;font-size:13px;padding:6px 2px;cursor:pointer;margin-bottom:8px}
+.msg-thread{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.bubble{max-width:82%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.5;position:relative}
+.bubble span{display:block;font-size:9.5px;opacity:.55;margin-top:4px}
+.bubble.in{align-self:flex-start;background:var(--card-2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bubble.out{align-self:flex-end;background:rgba(212,175,55,.16);border:1px solid rgba(212,175,55,.35);border-bottom-right-radius:5px}
+.msg-reply{display:flex;gap:8px}
+.msg-reply input{flex:1;background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:12px 13px;color:var(--txt);font:inherit;font-size:14px}
+.msg-reply input:focus{outline:none;border-color:rgba(212,175,55,.6);box-shadow:var(--ring)}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2263.2 63.3 889.6 889.6%22%3E%3Cpath d=%22M493.00 917.34C491.07 917.16 484.32 916.52 478.00 915.92C433.38 911.71 386.38 897.36 345.00 875.29C306.28 854.65 275.44 831.46 240.94 797.02C206.28 762.42 182.08 729.83 158.51 686.00C135.80 643.78 118.61 591.30 112.33 545.00C109.75 525.91 109.73 477.63 112.31 457.07C124.02 363.53 165.92 280.84 236.31 212.35C296.62 153.66 374.00 114.12 454.00 101.11C477.58 97.27 487.30 96.51 512.00 96.53C561.37 96.59 603.57 104.78 649.50 123.21C743.09 160.76 816.99 229.38 862.01 320.50C883.26 363.52 897.86 412.32 902.98 457.50C906.22 486.07 906.22 529.25 902.97 553.55C896.18 604.38 876.12 660.61 848.29 706.87C824.28 746.76 800.06 778.03 771.88 805.53C749.58 827.28 731.81 841.66 707.97 857.23C670.19 881.90 634.82 897.58 594.49 907.52C562.77 915.34 517.60 919.71 493.00 917.34ZM556.50 902.12C620.88 892.28 677.79 866.88 730.50 824.47C778.54 785.81 821.20 732.50 850.51 674.50C871.97 632.05 886.88 582.97 890.91 541.50C895.03 499.05 891.43 453.70 880.41 409.50C858.61 322.04 813.95 251.30 743.00 191.82C733.67 184.00 715.20 171.19 701.37 162.96C653.44 134.42 605.83 117.99 550.46 110.88C528.46 108.06 492.12 107.82 472.50 110.38C392.55 120.78 319.73 154.26 257.50 209.23C186.84 271.65 140.84 355.90 127.01 448.24C120.19 493.78 122.37 542.54 133.13 585.50C134.24 589.90 137.64 601.15 140.71 610.50C177.31 722.23 258.96 817.74 361.30 868.54C397.86 886.68 439.07 898.96 478.50 903.44C497.00 905.54 538.76 904.84 556.50 902.12ZM542.35 728.01C518.44 725.37 499.21 718.45 482.50 706.50C464.01 693.27 450.87 676.88 425.98 636.00C402.68 597.73 396.16 588.24 385.57 577.12C362.62 553.01 334.40 545.79 303.50 556.12C287.99 561.30 273.83 570.45 258.25 585.37C253.71 589.72 250.00 592.83 250.00 592.29C250.00 590.17 260.81 576.09 268.80 567.81C292.30 543.43 319.84 532.41 368.50 527.94C387.55 526.20 397.69 523.60 411.16 517.02C436.45 504.67 455.26 476.78 459.16 445.83C464.47 403.76 434.71 356.52 393.96 342.35C377.81 336.73 378.08 336.75 300.51 336.10C231.83 335.53 228.51 335.42 228.17 333.67C227.98 332.66 228.10 330.73 228.44 329.36L229.07 326.89L313.78 327.27C387.84 327.60 399.75 327.87 408.43 329.35C422.43 331.75 437.00 335.58 447.37 339.59C484.50 353.93 508.41 386.21 510.67 425.06C512.58 457.81 498.58 487.85 472.12 507.79C457.70 518.65 433.80 529.26 417.58 532.00C414.24 532.56 409.98 533.28 408.12 533.58C403.99 534.26 404.89 535.23 411.74 537.45C418.91 539.78 430.24 547.38 437.77 554.92C445.17 562.33 455.47 577.57 467.56 599.00C498.81 654.36 516.29 679.46 534.11 694.52C546.73 705.19 559.67 712.03 574.00 715.62C582.75 717.81 625.25 718.72 638.90 717.00C695.90 709.85 738.99 656.04 738.99 592.00C738.99 566.81 733.81 547.57 722.38 530.32C709.91 511.48 692.24 501.00 672.98 501.00C658.70 501.00 645.44 506.49 627.93 519.66C610.43 532.83 596.01 549.92 586.62 568.66C576.56 588.71 573.68 612.88 578.67 635.32C579.51 639.07 579.99 642.34 579.75 642.59C578.98 643.35 573.35 631.83 571.16 625.00C564.13 603.16 566.15 583.28 577.64 561.00C587.16 542.54 605.51 522.17 634.00 498.48C657.20 479.18 663.43 473.40 671.84 463.36C689.53 442.27 697.43 422.98 697.37 401.00C697.35 391.11 696.96 388.38 694.60 381.51C690.86 370.63 686.27 363.44 678.22 355.85C669.83 347.93 658.28 341.76 646.36 338.84C638.59 336.94 634.56 336.66 613.50 336.59L589.50 336.50L588.94 396.00C588.45 448.30 588.17 456.23 586.65 461.50C582.64 475.41 574.92 487.53 563.93 497.13C557.69 502.59 545.53 511.00 543.88 511.00C543.43 511.00 542.93 476.91 542.77 435.25C542.44 349.53 542.79 353.43 534.52 344.23C527.62 336.56 519.05 333.83 498.50 332.76C493.67 332.51 493.50 332.40 493.50 329.50L493.50 326.50L576.50 326.50C652.49 326.50 660.43 326.66 670.50 328.34C711.05 335.14 735.77 353.53 743.93 383.00C746.73 393.11 746.75 407.82 743.98 417.84C737.88 439.85 721.59 459.96 696.40 476.60C689.82 480.95 682.54 485.40 680.23 486.50C677.92 487.60 676.02 488.75 676.01 489.05C676.01 489.35 681.74 490.12 688.75 490.77C703.93 492.16 715.37 494.91 727.20 499.99C753.15 511.15 771.69 529.54 782.04 554.39C795.67 587.11 791.45 629.67 771.42 661.58C749.34 696.75 713.43 719.93 669.94 727.06C661.24 728.49 553.88 729.29 542.35 728.01Z%22 fill=%22#d4af37%22 fill-rule=%22nonzero%22/%3E%3C/svg%3E">
 </head>
@@ -1317,6 +1339,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           <button data-tab="upcoming">Yaklaşan</button>
           <button data-tab="remind">Hatırlatma <span class="cnt-badge" id="remindCount">0</span></button>
           <button data-tab="customers">Müşteriler</button>
+          <button data-tab="messages">Mesajlar</button>
           <button data-tab="past">Geçmiş</button>
           <button data-tab="expenses">Giderler</button>
           <button data-tab="month">Bu ay</button>
@@ -3201,6 +3224,67 @@ document.getElementById('exeSave').addEventListener('click', async () => {
 });
 
 let expSig = '';
+/* ---------------- gelen WhatsApp mesajları ---------------- */
+let waMsgs = [], msgThread = '';
+async function loadMessages(){
+  if (!supaReady()) { renderMessages(); return; }
+  try{
+    const rows = await smsRpc('owner_messages', { p_key: supaOwnerKey() });
+    if (Array.isArray(rows)) waMsgs = rows;
+  }catch(e){ console.warn('mesajlar:', e && e.message); }
+  renderMessages();
+}
+function renderMessages(){
+  const listEl = document.getElementById('list');
+  if (!listEl) return;
+  const groups = new Map();
+  waMsgs.forEach(m => {
+    const p = normPhone(m.phone);
+    if (!groups.has(p)) groups.set(p, []);
+    groups.get(p).push(m);
+  });
+
+  if (!msgThread){
+    if (!groups.size){ listEl.innerHTML = '<div class="empty">Henüz gelen mesaj yok.<br>Müşteriler 0538 hattına yazınca burada görünür.</div>'; return; }
+    const rows = [...groups.entries()].sort((a,b) => new Date(b[1][0].created_at) - new Date(a[1][0].created_at));
+    listEl.innerHTML = rows.map(([p, arr]) => {
+      const last = arr[0];
+      const nm = (arr.find(x => x.name) || {}).name || prettyPhone(p);
+      const t = new Date(last.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+      return `<button class="msg-row" data-phone="${p}">
+        <span class="msg-av">${escapeHtml(String(nm || '?').slice(0,1).toLocaleUpperCase('tr'))}</span>
+        <span class="msg-main"><span class="msg-nm">${escapeHtml(nm)}</span><span class="msg-prev">${last.direction === 'out' ? 'Sen: ' : ''}${escapeHtml(String(last.text || '').slice(0, 60))}</span></span>
+        <span class="msg-time">${t}</span></button>`;
+    }).join('');
+    listEl.querySelectorAll('.msg-row').forEach(b => b.onclick = () => { msgThread = b.dataset.phone; renderMessages(); });
+    return;
+  }
+
+  const arr = (groups.get(msgThread) || []).slice().reverse();
+  const nm = (arr.find(x => x.name) || {}).name || prettyPhone(msgThread);
+  listEl.innerHTML = `<button class="msg-back" id="msgBack" type="button">← Tüm sohbetler</button>
+    <div class="msg-thread">
+      ${arr.map(m => `<div class="bubble ${m.direction === 'out' ? 'out' : 'in'}"><div>${escapeHtml(m.text || '')}</div><span>${new Date(m.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}</span></div>`).join('')}
+    </div>
+    <form class="msg-reply" id="msgReplyForm">
+      <input type="text" id="msgReplyText" placeholder="${escapeHtml(nm)} kişisine yaz...">
+      <button class="btn btn-gold" type="submit">Gönder</button>
+    </form>`;
+  document.getElementById('msgBack').onclick = () => { msgThread = ''; renderMessages(); };
+  document.getElementById('msgReplyForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('msgReplyText');
+    const t = inp.value.trim();
+    if (!t) return;
+    try{
+      await smsRpc('owner_wa_reply', { p_key: supaOwnerKey(), p_phone: msgThread, p_text: t });
+      inp.value = '';
+      toast('Mesaj gönderildi');
+      await loadMessages();
+    }catch(err){ toast('Gönderilemedi: ' + (err && err.message ? err.message : 'hata'), 4000); }
+  };
+}
+
 function renderExpenses(force){
   const listEl = document.getElementById('list');
   if (!listEl) return;
@@ -3401,6 +3485,7 @@ function render(){
   updateStats();
   const listEl = document.getElementById('list');
   if (tab === 'customers'){ renderCustomers(); return; }
+  if (tab === 'messages'){ renderMessages(); return; }
   if (tab === 'expenses'){ renderExpenses(); return; }
   const today = toISO(new Date());
 
@@ -5074,6 +5159,10 @@ document.getElementById('receiptClose').addEventListener('click', () => {
 });
 document.getElementById('receiptModal').addEventListener('click', e => {
   if (e.target.id === 'receiptModal'){ e.currentTarget.classList.remove('open'); document.body.style.overflow = ''; }
+});
+
+document.querySelectorAll('#tabs button[data-tab="messages"]').forEach(b => {
+  b.addEventListener('click', () => { msgThread = ''; loadMessages(); });
 });
 </script>
 </body>

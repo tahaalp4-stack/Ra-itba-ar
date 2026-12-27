@@ -9,3 +9,14 @@
   to = "/.netlify/functions/whatsapp-webhook"
   status = 200
   force = true
+
+[[headers]]
+  for = "/admin-manifest.json"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
+[[headers]]
+  for = "/admin-sw.js"
+  [headers.values]
+    Content-Type = "application/javascript"
+    Service-Worker-Allowed = "/"

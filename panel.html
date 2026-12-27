@@ -1049,8 +1049,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   background:linear-gradient(165deg,var(--card-2),var(--card));border:1px solid var(--line);
   border-radius:16px;padding:12px 14px;margin-bottom:8px;color:inherit;font:inherit}
 .msg-row:hover{border-color:rgba(212,175,55,.4)}
-.msg-row.unread{border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.06)}
-.msg-unread{display:inline-block;min-width:17px;margin-left:6px;padding:1px 5px;border-radius:999px;background:#d4af37;color:#141005;font-size:10px;font-weight:800;vertical-align:1px}
 .msg-av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
   background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3);color:var(--gold-2);font-weight:700}
 .msg-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -1067,17 +1065,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .msg-reply input{flex:1;background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:12px 13px;color:var(--txt);font:inherit;font-size:14px}
 .msg-reply input:focus{outline:none;border-color:rgba(212,175,55,.6);box-shadow:var(--ring)}
 
-
-/* ---------- bulut girişi (işletme kodu + şifre) ---------- */
-#lock{overflow-y:auto}
-.cloud-login{width:100%;max-width:320px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}
-.cloud-login-title{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:10px}
-.cloud-login input{width:100%;background:var(--card-2);border:1px solid rgba(255,255,255,.1);border-radius:12px;
-  padding:11px 13px;color:var(--txt);font-size:14px;outline:none}
-.cloud-login input:focus{border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
-.cloud-login .cloud-field{margin-bottom:8px}
-.cloud-login .btn{width:100%;justify-content:center;margin-top:2px}
-.cloud-login-err{font-size:12px;color:#f0a597;text-align:center;margin-top:8px;min-height:16px}
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2263.2 63.3 889.6 889.6%22%3E%3Cpath d=%22M493.00 917.34C491.07 917.16 484.32 916.52 478.00 915.92C433.38 911.71 386.38 897.36 345.00 875.29C306.28 854.65 275.44 831.46 240.94 797.02C206.28 762.42 182.08 729.83 158.51 686.00C135.80 643.78 118.61 591.30 112.33 545.00C109.75 525.91 109.73 477.63 112.31 457.07C124.02 363.53 165.92 280.84 236.31 212.35C296.62 153.66 374.00 114.12 454.00 101.11C477.58 97.27 487.30 96.51 512.00 96.53C561.37 96.59 603.57 104.78 649.50 123.21C743.09 160.76 816.99 229.38 862.01 320.50C883.26 363.52 897.86 412.32 902.98 457.50C906.22 486.07 906.22 529.25 902.97 553.55C896.18 604.38 876.12 660.61 848.29 706.87C824.28 746.76 800.06 778.03 771.88 805.53C749.58 827.28 731.81 841.66 707.97 857.23C670.19 881.90 634.82 897.58 594.49 907.52C562.77 915.34 517.60 919.71 493.00 917.34ZM556.50 902.12C620.88 892.28 677.79 866.88 730.50 824.47C778.54 785.81 821.20 732.50 850.51 674.50C871.97 632.05 886.88 582.97 890.91 541.50C895.03 499.05 891.43 453.70 880.41 409.50C858.61 322.04 813.95 251.30 743.00 191.82C733.67 184.00 715.20 171.19 701.37 162.96C653.44 134.42 605.83 117.99 550.46 110.88C528.46 108.06 492.12 107.82 472.50 110.38C392.55 120.78 319.73 154.26 257.50 209.23C186.84 271.65 140.84 355.90 127.01 448.24C120.19 493.78 122.37 542.54 133.13 585.50C134.24 589.90 137.64 601.15 140.71 610.50C177.31 722.23 258.96 817.74 361.30 868.54C397.86 886.68 439.07 898.96 478.50 903.44C497.00 905.54 538.76 904.84 556.50 902.12ZM542.35 728.01C518.44 725.37 499.21 718.45 482.50 706.50C464.01 693.27 450.87 676.88 425.98 636.00C402.68 597.73 396.16 588.24 385.57 577.12C362.62 553.01 334.40 545.79 303.50 556.12C287.99 561.30 273.83 570.45 258.25 585.37C253.71 589.72 250.00 592.83 250.00 592.29C250.00 590.17 260.81 576.09 268.80 567.81C292.30 543.43 319.84 532.41 368.50 527.94C387.55 526.20 397.69 523.60 411.16 517.02C436.45 504.67 455.26 476.78 459.16 445.83C464.47 403.76 434.71 356.52 393.96 342.35C377.81 336.73 378.08 336.75 300.51 336.10C231.83 335.53 228.51 335.42 228.17 333.67C227.98 332.66 228.10 330.73 228.44 329.36L229.07 326.89L313.78 327.27C387.84 327.60 399.75 327.87 408.43 329.35C422.43 331.75 437.00 335.58 447.37 339.59C484.50 353.93 508.41 386.21 510.67 425.06C512.58 457.81 498.58 487.85 472.12 507.79C457.70 518.65 433.80 529.26 417.58 532.00C414.24 532.56 409.98 533.28 408.12 533.58C403.99 534.26 404.89 535.23 411.74 537.45C418.91 539.78 430.24 547.38 437.77 554.92C445.17 562.33 455.47 577.57 467.56 599.00C498.81 654.36 516.29 679.46 534.11 694.52C546.73 705.19 559.67 712.03 574.00 715.62C582.75 717.81 625.25 718.72 638.90 717.00C695.90 709.85 738.99 656.04 738.99 592.00C738.99 566.81 733.81 547.57 722.38 530.32C709.91 511.48 692.24 501.00 672.98 501.00C658.70 501.00 645.44 506.49 627.93 519.66C610.43 532.83 596.01 549.92 586.62 568.66C576.56 588.71 573.68 612.88 578.67 635.32C579.51 639.07 579.99 642.34 579.75 642.59C578.98 643.35 573.35 631.83 571.16 625.00C564.13 603.16 566.15 583.28 577.64 561.00C587.16 542.54 605.51 522.17 634.00 498.48C657.20 479.18 663.43 473.40 671.84 463.36C689.53 442.27 697.43 422.98 697.37 401.00C697.35 391.11 696.96 388.38 694.60 381.51C690.86 370.63 686.27 363.44 678.22 355.85C669.83 347.93 658.28 341.76 646.36 338.84C638.59 336.94 634.56 336.66 613.50 336.59L589.50 336.50L588.94 396.00C588.45 448.30 588.17 456.23 586.65 461.50C582.64 475.41 574.92 487.53 563.93 497.13C557.69 502.59 545.53 511.00 543.88 511.00C543.43 511.00 542.93 476.91 542.77 435.25C542.44 349.53 542.79 353.43 534.52 344.23C527.62 336.56 519.05 333.83 498.50 332.76C493.67 332.51 493.50 332.40 493.50 329.50L493.50 326.50L576.50 326.50C652.49 326.50 660.43 326.66 670.50 328.34C711.05 335.14 735.77 353.53 743.93 383.00C746.73 393.11 746.75 407.82 743.98 417.84C737.88 439.85 721.59 459.96 696.40 476.60C689.82 480.95 682.54 485.40 680.23 486.50C677.92 487.60 676.02 488.75 676.01 489.05C676.01 489.35 681.74 490.12 688.75 490.77C703.93 492.16 715.37 494.91 727.20 499.99C753.15 511.15 771.69 529.54 782.04 554.39C795.67 587.11 791.45 629.67 771.42 661.58C749.34 696.75 713.43 719.93 669.94 727.06C661.24 728.49 553.88 729.29 542.35 728.01Z%22 fill=%22#d4af37%22 fill-rule=%22nonzero%22/%3E%3C/svg%3E">
 </head>
@@ -1089,7 +1076,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <svg class="mark" viewBox="63.2 63.3 889.6 889.6" role="img" aria-label="Raşit Başar Hair Designer" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rbGradP1" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f9edc8"/><stop offset=".42" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a20"/>
     </linearGradient></defs><path d="M493.00 917.34C491.07 917.16 484.32 916.52 478.00 915.92C433.38 911.71 386.38 897.36 345.00 875.29C306.28 854.65 275.44 831.46 240.94 797.02C206.28 762.42 182.08 729.83 158.51 686.00C135.80 643.78 118.61 591.30 112.33 545.00C109.75 525.91 109.73 477.63 112.31 457.07C124.02 363.53 165.92 280.84 236.31 212.35C296.62 153.66 374.00 114.12 454.00 101.11C477.58 97.27 487.30 96.51 512.00 96.53C561.37 96.59 603.57 104.78 649.50 123.21C743.09 160.76 816.99 229.38 862.01 320.50C883.26 363.52 897.86 412.32 902.98 457.50C906.22 486.07 906.22 529.25 902.97 553.55C896.18 604.38 876.12 660.61 848.29 706.87C824.28 746.76 800.06 778.03 771.88 805.53C749.58 827.28 731.81 841.66 707.97 857.23C670.19 881.90 634.82 897.58 594.49 907.52C562.77 915.34 517.60 919.71 493.00 917.34ZM556.50 902.12C620.88 892.28 677.79 866.88 730.50 824.47C778.54 785.81 821.20 732.50 850.51 674.50C871.97 632.05 886.88 582.97 890.91 541.50C895.03 499.05 891.43 453.70 880.41 409.50C858.61 322.04 813.95 251.30 743.00 191.82C733.67 184.00 715.20 171.19 701.37 162.96C653.44 134.42 605.83 117.99 550.46 110.88C528.46 108.06 492.12 107.82 472.50 110.38C392.55 120.78 319.73 154.26 257.50 209.23C186.84 271.65 140.84 355.90 127.01 448.24C120.19 493.78 122.37 542.54 133.13 585.50C134.24 589.90 137.64 601.15 140.71 610.50C177.31 722.23 258.96 817.74 361.30 868.54C397.86 886.68 439.07 898.96 478.50 903.44C497.00 905.54 538.76 904.84 556.50 902.12ZM542.35 728.01C518.44 725.37 499.21 718.45 482.50 706.50C464.01 693.27 450.87 676.88 425.98 636.00C402.68 597.73 396.16 588.24 385.57 577.12C362.62 553.01 334.40 545.79 303.50 556.12C287.99 561.30 273.83 570.45 258.25 585.37C253.71 589.72 250.00 592.83 250.00 592.29C250.00 590.17 260.81 576.09 268.80 567.81C292.30 543.43 319.84 532.41 368.50 527.94C387.55 526.20 397.69 523.60 411.16 517.02C436.45 504.67 455.26 476.78 459.16 445.83C464.47 403.76 434.71 356.52 393.96 342.35C377.81 336.73 378.08 336.75 300.51 336.10C231.83 335.53 228.51 335.42 228.17 333.67C227.98 332.66 228.10 330.73 228.44 329.36L229.07 326.89L313.78 327.27C387.84 327.60 399.75 327.87 408.43 329.35C422.43 331.75 437.00 335.58 447.37 339.59C484.50 353.93 508.41 386.21 510.67 425.06C512.58 457.81 498.58 487.85 472.12 507.79C457.70 518.65 433.80 529.26 417.58 532.00C414.24 532.56 409.98 533.28 408.12 533.58C403.99 534.26 404.89 535.23 411.74 537.45C418.91 539.78 430.24 547.38 437.77 554.92C445.17 562.33 455.47 577.57 467.56 599.00C498.81 654.36 516.29 679.46 534.11 694.52C546.73 705.19 559.67 712.03 574.00 715.62C582.75 717.81 625.25 718.72 638.90 717.00C695.90 709.85 738.99 656.04 738.99 592.00C738.99 566.81 733.81 547.57 722.38 530.32C709.91 511.48 692.24 501.00 672.98 501.00C658.70 501.00 645.44 506.49 627.93 519.66C610.43 532.83 596.01 549.92 586.62 568.66C576.56 588.71 573.68 612.88 578.67 635.32C579.51 639.07 579.99 642.34 579.75 642.59C578.98 643.35 573.35 631.83 571.16 625.00C564.13 603.16 566.15 583.28 577.64 561.00C587.16 542.54 605.51 522.17 634.00 498.48C657.20 479.18 663.43 473.40 671.84 463.36C689.53 442.27 697.43 422.98 697.37 401.00C697.35 391.11 696.96 388.38 694.60 381.51C690.86 370.63 686.27 363.44 678.22 355.85C669.83 347.93 658.28 341.76 646.36 338.84C638.59 336.94 634.56 336.66 613.50 336.59L589.50 336.50L588.94 396.00C588.45 448.30 588.17 456.23 586.65 461.50C582.64 475.41 574.92 487.53 563.93 497.13C557.69 502.59 545.53 511.00 543.88 511.00C543.43 511.00 542.93 476.91 542.77 435.25C542.44 349.53 542.79 353.43 534.52 344.23C527.62 336.56 519.05 333.83 498.50 332.76C493.67 332.51 493.50 332.40 493.50 329.50L493.50 326.50L576.50 326.50C652.49 326.50 660.43 326.66 670.50 328.34C711.05 335.14 735.77 353.53 743.93 383.00C746.73 393.11 746.75 407.82 743.98 417.84C737.88 439.85 721.59 459.96 696.40 476.60C689.82 480.95 682.54 485.40 680.23 486.50C677.92 487.60 676.02 488.75 676.01 489.05C676.01 489.35 681.74 490.12 688.75 490.77C703.93 492.16 715.37 494.91 727.20 499.99C753.15 511.15 771.69 529.54 782.04 554.39C795.67 587.11 791.45 629.67 771.42 661.58C749.34 696.75 713.43 719.93 669.94 727.06C661.24 728.49 553.88 729.29 542.35 728.01Z" fill="url(#rbGradP1)" fill-rule="nonzero"/></svg>
-    <div><b id="lockBizName">Raşit Başar</b><span id="lockBizSub">Salon Paneli</span></div>
+    <div><b>Raşit Başar</b><span>Salon Paneli</span></div>
   </div>
   <h1 id="lockTitle">PIN girin</h1>
   <p id="lockSub">Randevularınızı görmek için 4 haneli PIN kodunuzu girin.</p>
@@ -1127,17 +1114,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button type="button" id="cloudLoginBtn2" style="margin-top:8px;background:none;border:0;color:#8e887c;font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Bulut şifresi ile giriş</button>
     <br>
     <button type="button" id="forgotPin" style="margin-top:10px;background:none;border:0;color:#6f6a5f;font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer">PIN'i unuttum</button>
-  </div>
-  <div class="cloud-login" id="cloudLoginBox">
-    <div class="cloud-login-title">Bulut girişi</div>
-    <div class="cloud-field">
-      <input id="cloudSlug" type="text" placeholder="İşletme kodu (örn. rasit-basar)" autocomplete="organization" autocapitalize="none" spellcheck="false">
-    </div>
-    <div class="cloud-field">
-      <input id="cloudKey" type="password" placeholder="Şifre (owner_key)" autocomplete="current-password">
-    </div>
-    <button type="button" id="cloudLoginSubmit" class="btn btn-gold btn-block">Bulut ile giriş</button>
-    <div class="cloud-login-err" id="cloudLoginErr"></div>
   </div>
 </div>
 
@@ -1332,8 +1308,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <stop offset="0" stop-color="#f9edc8"/><stop offset=".42" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6a20"/>
     </linearGradient></defs><path d="M493.00 917.34C491.07 917.16 484.32 916.52 478.00 915.92C433.38 911.71 386.38 897.36 345.00 875.29C306.28 854.65 275.44 831.46 240.94 797.02C206.28 762.42 182.08 729.83 158.51 686.00C135.80 643.78 118.61 591.30 112.33 545.00C109.75 525.91 109.73 477.63 112.31 457.07C124.02 363.53 165.92 280.84 236.31 212.35C296.62 153.66 374.00 114.12 454.00 101.11C477.58 97.27 487.30 96.51 512.00 96.53C561.37 96.59 603.57 104.78 649.50 123.21C743.09 160.76 816.99 229.38 862.01 320.50C883.26 363.52 897.86 412.32 902.98 457.50C906.22 486.07 906.22 529.25 902.97 553.55C896.18 604.38 876.12 660.61 848.29 706.87C824.28 746.76 800.06 778.03 771.88 805.53C749.58 827.28 731.81 841.66 707.97 857.23C670.19 881.90 634.82 897.58 594.49 907.52C562.77 915.34 517.60 919.71 493.00 917.34ZM556.50 902.12C620.88 892.28 677.79 866.88 730.50 824.47C778.54 785.81 821.20 732.50 850.51 674.50C871.97 632.05 886.88 582.97 890.91 541.50C895.03 499.05 891.43 453.70 880.41 409.50C858.61 322.04 813.95 251.30 743.00 191.82C733.67 184.00 715.20 171.19 701.37 162.96C653.44 134.42 605.83 117.99 550.46 110.88C528.46 108.06 492.12 107.82 472.50 110.38C392.55 120.78 319.73 154.26 257.50 209.23C186.84 271.65 140.84 355.90 127.01 448.24C120.19 493.78 122.37 542.54 133.13 585.50C134.24 589.90 137.64 601.15 140.71 610.50C177.31 722.23 258.96 817.74 361.30 868.54C397.86 886.68 439.07 898.96 478.50 903.44C497.00 905.54 538.76 904.84 556.50 902.12ZM542.35 728.01C518.44 725.37 499.21 718.45 482.50 706.50C464.01 693.27 450.87 676.88 425.98 636.00C402.68 597.73 396.16 588.24 385.57 577.12C362.62 553.01 334.40 545.79 303.50 556.12C287.99 561.30 273.83 570.45 258.25 585.37C253.71 589.72 250.00 592.83 250.00 592.29C250.00 590.17 260.81 576.09 268.80 567.81C292.30 543.43 319.84 532.41 368.50 527.94C387.55 526.20 397.69 523.60 411.16 517.02C436.45 504.67 455.26 476.78 459.16 445.83C464.47 403.76 434.71 356.52 393.96 342.35C377.81 336.73 378.08 336.75 300.51 336.10C231.83 335.53 228.51 335.42 228.17 333.67C227.98 332.66 228.10 330.73 228.44 329.36L229.07 326.89L313.78 327.27C387.84 327.60 399.75 327.87 408.43 329.35C422.43 331.75 437.00 335.58 447.37 339.59C484.50 353.93 508.41 386.21 510.67 425.06C512.58 457.81 498.58 487.85 472.12 507.79C457.70 518.65 433.80 529.26 417.58 532.00C414.24 532.56 409.98 533.28 408.12 533.58C403.99 534.26 404.89 535.23 411.74 537.45C418.91 539.78 430.24 547.38 437.77 554.92C445.17 562.33 455.47 577.57 467.56 599.00C498.81 654.36 516.29 679.46 534.11 694.52C546.73 705.19 559.67 712.03 574.00 715.62C582.75 717.81 625.25 718.72 638.90 717.00C695.90 709.85 738.99 656.04 738.99 592.00C738.99 566.81 733.81 547.57 722.38 530.32C709.91 511.48 692.24 501.00 672.98 501.00C658.70 501.00 645.44 506.49 627.93 519.66C610.43 532.83 596.01 549.92 586.62 568.66C576.56 588.71 573.68 612.88 578.67 635.32C579.51 639.07 579.99 642.34 579.75 642.59C578.98 643.35 573.35 631.83 571.16 625.00C564.13 603.16 566.15 583.28 577.64 561.00C587.16 542.54 605.51 522.17 634.00 498.48C657.20 479.18 663.43 473.40 671.84 463.36C689.53 442.27 697.43 422.98 697.37 401.00C697.35 391.11 696.96 388.38 694.60 381.51C690.86 370.63 686.27 363.44 678.22 355.85C669.83 347.93 658.28 341.76 646.36 338.84C638.59 336.94 634.56 336.66 613.50 336.59L589.50 336.50L588.94 396.00C588.45 448.30 588.17 456.23 586.65 461.50C582.64 475.41 574.92 487.53 563.93 497.13C557.69 502.59 545.53 511.00 543.88 511.00C543.43 511.00 542.93 476.91 542.77 435.25C542.44 349.53 542.79 353.43 534.52 344.23C527.62 336.56 519.05 333.83 498.50 332.76C493.67 332.51 493.50 332.40 493.50 329.50L493.50 326.50L576.50 326.50C652.49 326.50 660.43 326.66 670.50 328.34C711.05 335.14 735.77 353.53 743.93 383.00C746.73 393.11 746.75 407.82 743.98 417.84C737.88 439.85 721.59 459.96 696.40 476.60C689.82 480.95 682.54 485.40 680.23 486.50C677.92 487.60 676.02 488.75 676.01 489.05C676.01 489.35 681.74 490.12 688.75 490.77C703.93 492.16 715.37 494.91 727.20 499.99C753.15 511.15 771.69 529.54 782.04 554.39C795.67 587.11 791.45 629.67 771.42 661.58C749.34 696.75 713.43 719.93 669.94 727.06C661.24 728.49 553.88 729.29 542.35 728.01Z" fill="url(#rbGradP2)" fill-rule="nonzero"/></svg>
       <div>
-        <div class="tb-name" id="panelBizName">Raşit Başar</div>
-        <div class="tb-sub" id="panelBizSub">Randevu Paneli</div>
+        <div class="tb-name">Randevular</div>
+        <div class="tb-sub">Salon Paneli</div>
       </div>
       <div class="tb-actions">
         <a class="mini-link" href="index.html">Site</a>
@@ -1363,7 +1339,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           <button data-tab="upcoming">Yaklaşan</button>
           <button data-tab="remind">Hatırlatma <span class="cnt-badge" id="remindCount">0</span></button>
           <button data-tab="customers">Müşteriler</button>
-          <button data-tab="messages">Mesajlar <span class="cnt-badge" id="msgCount" style="display:none">0</span></button>
+          <button data-tab="messages">Mesajlar</button>
           <button data-tab="past">Geçmiş</button>
           <button data-tab="expenses">Giderler</button>
           <button data-tab="month">Bu ay</button>
@@ -1633,60 +1609,10 @@ const SALON = {
    ============================================================ */
 const SUPA = { url: "https://qevtvfvtnfhmdamhklme.supabase.co", key: "sb_publishable_xO-zvT70YUFwvXF3WG-kzA_5Uewrten" };
 const SUPA_KEY_STORE = 'rb_supa_owner_key';
-const SUPA_SLUG_STORE = 'rb_supa_slug';
-const BUSINESS_INFO_KEY = 'rb_business_info';
-const DEFAULT_SLUG = 'rasit-basar';
 
 const supaOn       = () => !!(SUPA.url && SUPA.key);
 const supaOwnerKey = () => { try { return localStorage.getItem(SUPA_KEY_STORE) || ''; } catch(e){ return ''; } };
-const supaSlug     = () => {
-  try {
-    const s = (localStorage.getItem(SUPA_SLUG_STORE) || '').trim().toLowerCase();
-    return s || DEFAULT_SLUG;
-  } catch(e){ return DEFAULT_SLUG; }
-};
 const supaReady    = () => supaOn() && !!supaOwnerKey();
-
-let CURRENT_BUSINESS = (() => {
-  try { return JSON.parse(localStorage.getItem(BUSINESS_INFO_KEY) || 'null'); } catch(e){ return null; }
-})();
-function saveBusinessInfo(b){
-  if (!b) return;
-  CURRENT_BUSINESS = b;
-  try { localStorage.setItem(BUSINESS_INFO_KEY, JSON.stringify(b)); } catch(e){}
-  paintBusinessHeader();
-}
-function paintBusinessHeader(){
-  const b = CURRENT_BUSINESS || {};
-  const name = b.name || 'Raşit Başar';
-  const sub = b.tagline || 'Randevu Paneli';
-  const n1 = document.getElementById('panelBizName');
-  const s1 = document.getElementById('panelBizSub');
-  if (n1) n1.textContent = name;
-  if (s1) s1.textContent = b.tagline ? sub : 'Randevu Paneli';
-  const n2 = document.getElementById('lockBizName');
-  const s2 = document.getElementById('lockBizSub');
-  if (n2) n2.textContent = name;
-  if (s2) s2.textContent = b.tagline ? 'Salon Paneli' : 'Salon Paneli';
-  try { document.title = name + ' — Salon Paneli'; } catch(e){}
-}
-async function loadBusinessInfo(){
-  if (!supaReady()) return null;
-  try{
-    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_login', {
-      method: 'POST', headers: supaHeaders(),
-      body: JSON.stringify({ p_slug: supaSlug(), p_key: supaOwnerKey() }),
-      signal: AbortSignal.timeout(12000)
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data && data.ok && data.business){
-      saveBusinessInfo(data.business);
-      return data.business;
-    }
-  }catch(e){}
-  return null;
-}
 
 function supaHeaders(extra){
   const h = { 'apikey': SUPA.key, 'Content-Type': 'application/json' };
@@ -1822,7 +1748,7 @@ async function loadCustomersCloud(){
   try{
     const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_customers', {
       method: 'POST', headers: supaHeaders(),
-      body: JSON.stringify({ p_key: supaOwnerKey(), p_slug: supaSlug() }),
+      body: JSON.stringify({ p_key: supaOwnerKey() }),
       signal: AbortSignal.timeout(12000)
     });
     if (!res.ok) return false;
@@ -1840,7 +1766,7 @@ function saveCustomerCloud(name, phone){
   const ctrl = ('AbortSignal' in window && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined;
   fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/save_customer', {
     method: 'POST', headers: supaHeaders(),
-    body: JSON.stringify({ p_name: name, p_phone: phone, p_slug: supaSlug() }), signal: ctrl
+    body: JSON.stringify({ p_name: name, p_phone: phone }), signal: ctrl
   }).catch(()=>{});
 }
 
@@ -1894,57 +1820,27 @@ function trustedDevice(){
 function forgetDevice(){ try{ localStorage.removeItem(TRUST_KEY); }catch(e){} }
 function deviceAuthed(){ try{ return !!localStorage.getItem(DEVICE_KEY); }catch(e){ return false; } }
 
-/* Başka bir telefondan giriş: işletme kodu (slug) + bulut şifresi (owner_key) */
-function focusCloudLogin(){
-  const box = document.getElementById('cloudLoginBox');
-  const slugEl = document.getElementById('cloudSlug');
-  const keyEl = document.getElementById('cloudKey');
-  if (box && box.scrollIntoView) { try { box.scrollIntoView({behavior:'smooth', block:'center'}); } catch(e){} }
-  if (slugEl && !slugEl.value.trim()) slugEl.value = supaSlug();
-  if (keyEl) setTimeout(() => keyEl.focus(), 120);
-}
+/* Başka bir telefondan giriş: bulut şifresi (owner_key) ile doğrula */
 async function cloudLogin(){
-  const slugEl = document.getElementById('cloudSlug');
-  const keyEl = document.getElementById('cloudKey');
-  const errEl = document.getElementById('cloudLoginErr');
-  let slug = slugEl ? slugEl.value.trim().toLowerCase() : '';
-  let key = keyEl ? keyEl.value.trim() : '';
-  if (!slug) slug = supaSlug();
-  if (!key){
-    const t = prompt('Bulut şifresi (owner_key):');
-    if (t === null) return;
-    key = t.trim();
-  }
-  if (!key){
-    if (errEl) errEl.textContent = 'Şifre gerekli.';
-    return;
-  }
-  if (errEl) errEl.textContent = 'Doğrulanıyor...';
+  const t = prompt('Bulut şifresi (owner_key):');
+  if (t === null) return;
+  const key = t.trim();
+  if (!key) return;
   try{
     const ctrl = ('AbortSignal' in window && AbortSignal.timeout) ? AbortSignal.timeout(12000) : undefined;
-    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_login', {
+    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_list', {
       method: 'POST', headers: supaHeaders(),
-      body: JSON.stringify({ p_slug: slug, p_key: key }), signal: ctrl
+      body: JSON.stringify({ p_key: key }), signal: ctrl
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if (!data || !data.ok || !data.business){
-      if (errEl) errEl.textContent = 'İşletme kodu veya şifre hatalı.';
-      return;
-    }
-    const biz = data.business;
-    const finalSlug = (biz.slug || slug || DEFAULT_SLUG).toLowerCase();
+    await res.json();                       /* geçerli şifrede dizi döner */
     localStorage.setItem(SUPA_KEY_STORE, key);
-    localStorage.setItem(SUPA_SLUG_STORE, finalSlug);
-    localStorage.setItem(DEVICE_KEY, await hashPin('dev::' + finalSlug + '::' + key));
-    saveBusinessInfo(biz);
-    if (errEl) errEl.textContent = '';
+    localStorage.setItem(DEVICE_KEY, await hashPin('dev::' + key));
     ACCESS_BLOCKED = false;
     toast('Bulut bağlı — giriş yapıldı');
     unlock();
   }catch(err){
-    if (errEl) errEl.textContent = 'Giriş başarısız. Şifre hatalı olabilir veya internet yok.';
-    else alert('Giriş başarısız.\n\nİşletme kodu veya bulut şifresi (owner_key) hatalı olabilir veya internet yok.');
+    alert('Giriş başarısız.\n\nBulut şifresi (owner_key) hatalı olabilir veya internet yok.\nSQL kurulumunda belirlenen şifreyi kullanın.');
   }
 }
 
@@ -2095,7 +1991,6 @@ let lastRendered = [];
 
 function unlock(){
   askNotifyPermission();
-  if (supaReady()) loadBusinessInfo();
   try{
     const d = new Date();
     const sub = document.querySelector('.tb-sub');
@@ -3092,18 +2987,8 @@ document.getElementById('repCsv').addEventListener('click', () => {
 /* PIN unutuldu → sadece PIN sıfırlanır, randevu kayıtları silinmez */
 ['cloudLoginBtn','cloudLoginBtn2'].forEach(id => {
   const b = document.getElementById(id);
-  if (b) b.addEventListener('click', focusCloudLogin);
+  if (b) b.addEventListener('click', cloudLogin);
 });
-(function(){
-  const sub = document.getElementById('cloudLoginSubmit');
-  if (sub) sub.addEventListener('click', cloudLogin);
-  const keyEl = document.getElementById('cloudKey');
-  if (keyEl) keyEl.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); cloudLogin(); } });
-  const slugEl = document.getElementById('cloudSlug');
-  if (slugEl && !slugEl.value) slugEl.value = supaSlug();
-  const info = (() => { try { return JSON.parse(localStorage.getItem(BUSINESS_INFO_KEY) || 'null'); } catch(e){ return null; } })();
-  if (info) paintBusinessHeader();
-})();
 
 document.getElementById('forgotPin').addEventListener('click', () => {
   const ok = confirm(
@@ -3347,14 +3232,7 @@ async function loadMessages(){
     const rows = await smsRpc('owner_messages', { p_key: supaOwnerKey() });
     if (Array.isArray(rows)) waMsgs = rows;
   }catch(e){ console.warn('mesajlar:', e && e.message); }
-  if (tab === 'messages') renderMessages(); else updateMsgBadge();
-}
-function updateMsgBadge(){
-  const el = document.getElementById('msgCount');
-  if (!el) return;
-  const n = waMsgs.filter(m => m.direction === 'in' && !m.read_at).length;
-  el.textContent = n > 99 ? '99+' : String(n);
-  el.style.display = n > 0 ? '' : 'none';
+  renderMessages();
 }
 function renderMessages(){
   const listEl = document.getElementById('list');
@@ -3366,7 +3244,6 @@ function renderMessages(){
     groups.get(p).push(m);
   });
 
-  updateMsgBadge();
   if (!msgThread){
     if (!groups.size){ listEl.innerHTML = '<div class="empty">Henüz gelen mesaj yok.<br>Müşteriler 0538 hattına yazınca burada görünür.</div>'; return; }
     const rows = [...groups.entries()].sort((a,b) => new Date(b[1][0].created_at) - new Date(a[1][0].created_at));
@@ -3374,20 +3251,12 @@ function renderMessages(){
       const last = arr[0];
       const nm = (arr.find(x => x.name) || {}).name || prettyPhone(p);
       const t = new Date(last.created_at).toLocaleString('tr-TR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
-      const unread = arr.filter(m => m.direction === 'in' && !m.read_at).length;
-      return `<button class="msg-row${unread ? ' unread' : ''}" data-phone="${p}">
+      return `<button class="msg-row" data-phone="${p}">
         <span class="msg-av">${escapeHtml(String(nm || '?').slice(0,1).toLocaleUpperCase('tr'))}</span>
-        <span class="msg-main"><span class="msg-nm">${escapeHtml(nm)}${unread ? ` <span class="msg-unread">${unread}</span>` : ''}</span><span class="msg-prev">${last.direction === 'out' ? 'Sen: ' : ''}${escapeHtml(String(last.text || '').slice(0, 60))}</span></span>
+        <span class="msg-main"><span class="msg-nm">${escapeHtml(nm)}</span><span class="msg-prev">${last.direction === 'out' ? 'Sen: ' : ''}${escapeHtml(String(last.text || '').slice(0, 60))}</span></span>
         <span class="msg-time">${t}</span></button>`;
     }).join('');
-    listEl.querySelectorAll('.msg-row').forEach(b => b.onclick = () => {
-      msgThread = b.dataset.phone;
-      let had = false;
-      waMsgs.forEach(m => { if (m.direction === 'in' && !m.read_at && normPhone(m.phone) === msgThread){ m.read_at = new Date().toISOString(); had = true; } });
-      updateMsgBadge();
-      renderMessages();
-      if (had && supaReady()) smsRpc('owner_messages_read', { p_key: supaOwnerKey(), p_phone: msgThread }).catch(() => {});
-    });
+    listEl.querySelectorAll('.msg-row').forEach(b => b.onclick = () => { msgThread = b.dataset.phone; renderMessages(); });
     return;
   }
 
@@ -4078,10 +3947,8 @@ document.getElementById('pickContactBtn').addEventListener('click', pickFromDevi
 
 /* ---------------- otomatik SMS hatırlatma ayarları ---------------- */
 async function smsRpc(fn, payload){
-  const body = Object.assign({}, payload || {});
-  if (!('p_slug' in body)) body.p_slug = supaSlug();
   const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/' + fn, {
-    method: 'POST', headers: supaHeaders(), body: JSON.stringify(body),
+    method: 'POST', headers: supaHeaders(), body: JSON.stringify(payload),
     signal: AbortSignal.timeout(12000)
   });
   const txt = await res.text();
@@ -4159,7 +4026,7 @@ document.getElementById('smsTestBtn').addEventListener('click', async () => {
   const ph = document.getElementById('smsTestPhone').value.trim();
   if (ph.replace(/\D/g,'').length < 10){ info.textContent = 'Geçerli bir numara girin.'; return; }
   try{
-    const r = await smsRpc('sms_test', { p_phone: ph, p_key: supaOwnerKey() });
+    const r = await smsRpc('sms_test', { p_phone: ph });
     info.textContent = typeof r === 'string' ? r : 'Test isteği gönderildi.';
   }catch(e){ info.textContent = e.message; }
 });
@@ -4235,7 +4102,7 @@ document.getElementById('waTestBtn').addEventListener('click', async () => {
   const ph = document.getElementById('waTestPhone').value.trim();
   if (ph.replace(/\D/g,'').length < 10){ info.textContent = 'Geçerli bir numara girin.'; return; }
   try{
-    const r = await smsRpc('wa_test', { p_phone: ph, p_key: supaOwnerKey() });
+    const r = await smsRpc('wa_test', { p_phone: ph });
     info.textContent = typeof r === 'string' ? r : 'Test isteği gönderildi.';
   }catch(e){ info.textContent = e.message; }
 });
@@ -4363,8 +4230,7 @@ function openCustomer(phone){
   const c = enrichCustomer(customerIndex().find(x => x.phone === phone) || { phone, name: '', visits: 0 });
   const m = document.getElementById('custModal');
   document.getElementById('custTitle').textContent = c.name || 'Müşteri';
-  const bizName = (CURRENT_BUSINESS && CURRENT_BUSINESS.name) || 'Raşit Başar';
-  const wa = 'https://wa.me/9' + c.phone.replace(/^0/, '') + '?text=' + encodeURIComponent(`Merhaba ${c.name}, ${bizName}'dan yazıyoruz.`);
+  const wa = 'https://wa.me/9' + c.phone.replace(/^0/, '') + '?text=' + encodeURIComponent(`Merhaba ${c.name}, Raşit Başar Hair Designer'dan yazıyoruz.`);
   const hist = c.list.length ? c.list.map(a => {
     const [y,mo,d] = (a.date || '').split('-');
     const cancelled = a.status === 'cancelled';
@@ -4646,7 +4512,7 @@ function paintSiteToggle(){
 async function loadSiteStatus(){
   try{
     const r = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/site_status', {
-      method: 'POST', headers: supaHeaders(), body: JSON.stringify({ p_slug: supaSlug() }),
+      method: 'POST', headers: supaHeaders(), body: '{}',
       signal: AbortSignal.timeout(10000)
     });
     if (!r.ok) return;
@@ -4720,10 +4586,10 @@ function buildCustomerMessage(a){
     `Hizmet: ${hizmet}`,
     `Not: ${not}`,
     ``,
-    `Adres: ${(CURRENT_BUSINESS && CURRENT_BUSINESS.address) || 'Yazır, Şht. Ali Vasfi Güney Cd. 10a D:e, 42250 Selçuklu / Konya'}`,
-    `Değişiklik için: ${(CURRENT_BUSINESS && CURRENT_BUSINESS.phone) || '0546 610 02 97'}`,
+    `Adres: Yazır, Şht. Ali Vasfi Güney Cd. 10a D:e, Selçuklu / Konya`,
+    `Değişiklik için: 0546 610 02 97`,
     ``,
-    `${(CURRENT_BUSINESS && CURRENT_BUSINESS.name) || 'Raşit Başar'}${(CURRENT_BUSINESS && CURRENT_BUSINESS.tagline) ? ' ' + CURRENT_BUSINESS.tagline : ' Hair Designer'}`
+    `Raşit Başar Hair Designer`
   ].join('\n');
 }
 function customerWaPhone(p){
@@ -4997,7 +4863,7 @@ async function cloudList(){
   const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_list', {
     method: 'POST',
     headers: supaHeaders(),
-    body: JSON.stringify({ p_key: key, p_slug: supaSlug() }),
+    body: JSON.stringify({ p_key: key }),
     signal: AbortSignal.timeout(12000)
   });
   if (!res.ok){
@@ -5014,7 +4880,7 @@ async function cloudSetStatus(id, status){
     const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_set_status', {
       method: 'POST',
       headers: supaHeaders(),
-      body: JSON.stringify({ p_key: supaOwnerKey(), p_id: id, p_status: status, p_slug: supaSlug() }),
+      body: JSON.stringify({ p_key: supaOwnerKey(), p_id: id, p_status: status }),
       signal: AbortSignal.timeout(9000)
     });
     return res.ok;
@@ -5027,27 +4893,11 @@ async function cloudDelete(id){
     const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/owner_delete', {
       method: 'POST',
       headers: supaHeaders(),
-      body: JSON.stringify({ p_key: supaOwnerKey(), p_id: id, p_slug: supaSlug() }),
+      body: JSON.stringify({ p_key: supaOwnerKey(), p_id: id }),
       signal: AbortSignal.timeout(9000)
     });
     return res.ok;
   }catch(e){ return false; }
-}
-
-async function getBusinessId(){
-  if (CURRENT_BUSINESS && CURRENT_BUSINESS.id) return CURRENT_BUSINESS.id;
-  if (!supaOn()) return null;
-  try{
-    const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/public_business', {
-      method: 'POST', headers: supaHeaders(),
-      body: JSON.stringify({ p_slug: supaSlug() }),
-      signal: AbortSignal.timeout(8000)
-    });
-    if (!res.ok) return null;
-    const b = await res.json();
-    if (b && b.id){ saveBusinessInfo(b); return b.id; }
-  }catch(e){}
-  return null;
 }
 
 async function cloudInsert(appt, svc){
@@ -5055,19 +4905,16 @@ async function cloudInsert(appt, svc){
   try{
     /* return=minimal: anon rolünün okuma izni yok, kimlik geri istenemez.
        Kimlik eşleşmesi için ekleme sonrası buluttan tazeleme yapılır. */
-    const bid = await getBusinessId();
-    const payload = {
-      name: appt.name, phone: appt.phone, date: appt.date, time: appt.time,
-      minutes: svc ? svc.dur : durMinutes(appt.duration, 30),
-      service: appt.service, price: appt.price, staff: appt.staff || '',
-      note: appt.note || '', status: appt.status || 'pending',
-      sms: appt.sms !== false, source: appt.source || 'panel'
-    };
-    if (bid) payload.business_id = bid;
     const res = await fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/appointments', {
       method: 'POST',
       headers: supaHeaders({ 'Prefer': 'return=minimal' }),
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        name: appt.name, phone: appt.phone, date: appt.date, time: appt.time,
+        minutes: svc ? svc.dur : durMinutes(appt.duration, 30),
+        service: appt.service, price: appt.price, staff: appt.staff || '',
+        note: appt.note || '', status: appt.status || 'pending',
+        sms: appt.sms !== false, source: appt.source || 'panel'
+      }),
       signal: AbortSignal.timeout(9000)
     });
     if (!res.ok) return false;
@@ -5145,23 +4992,16 @@ async function pushStatusToServer(id, status){
 }
 
 document.getElementById('serverBtn').addEventListener('click', () => {
-  /* --- Supabase bağlıysa: işletme kodu + sahip şifresi ile giriş --- */
+  /* --- Supabase bağlıysa: sahip şifresi ile giriş --- */
   if (supaOn()){
     const cur = supaOwnerKey();
-    const curSlug = supaSlug();
-    const sl = prompt('İşletme kodu (slug):', curSlug || DEFAULT_SLUG);
-    if (sl === null) return;
-    const slug = (sl.trim().toLowerCase() || DEFAULT_SLUG);
     const k = prompt('Bulut şifresi (Supabase kurulumunda belirlediğiniz owner_key):', cur || '');
     if (k === null) return;
-    if (!k.trim()){
-      try{ localStorage.removeItem(SUPA_KEY_STORE); localStorage.removeItem(SUPA_SLUG_STORE); }catch(e){}
-      paintServerState(); toast('Bulut şifresi silindi'); return;
-    }
-    try{ localStorage.setItem(SUPA_KEY_STORE, k.trim()); localStorage.setItem(SUPA_SLUG_STORE, slug); }catch(e){}
+    if (!k.trim()){ try{ localStorage.removeItem(SUPA_KEY_STORE); }catch(e){} paintServerState(); toast('Bulut şifresi silindi'); return; }
+    try{ localStorage.setItem(SUPA_KEY_STORE, k.trim()); }catch(e){}
     paintServerState();
     toast('Bulut bağlanıyor...');
-    loadBusinessInfo().finally(() => syncFromServer(false));
+    syncFromServer(false);
     return;
   }
 
@@ -5218,7 +5058,6 @@ initPinScreen();
 if (supaReady()){
   setTimeout(() => syncFromServer(true), 800);
   setInterval(() => { if (supaReady()) syncFromServer(true); }, 60000);
-  setInterval(() => { if (supaReady() && !document.getElementById('app').classList.contains('hidden')) loadMessages(); }, 60000);
 }
 paintServerState();
 

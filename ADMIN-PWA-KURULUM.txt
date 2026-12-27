@@ -1,0 +1,35 @@
+RandevuPro — Yönetim Paneli (admin.html) — Telefona Uygulama Olarak Kurma
+==========================================================================
+
+Panel artık bir PWA (Progressive Web App): telefonunuzun ana ekranına
+eklediğinizde gerçek bir uygulama gibi, tarayıcı çubuğu olmadan açılır.
+
+ÖNEMLİ: Adres tam olarak şu olmalı:
+  https://rasitbasarhairdesigner.netlify.app/admin.html
+
+ANDROID / CHROME:
+  1) Yukarıdaki adresi Chrome'da açın ve yönetici anahtarınızla giriş yapın.
+  2) Sağ üstteki ⋮ (üç nokta) menüsüne dokunun.
+  3) "Ana ekrana ekle" veya "Uygulamayı yükle" seçeneğine dokunun.
+  4) Onaylayın — RandevuPro simgesi ana ekranınıza eklenir.
+
+IPHONE / SAFARI:
+  1) Yukarıdaki adresi Safari'de açın.
+  2) Alt ortadaki paylaş (kare + yukarı ok) ikonuna dokunun.
+  3) Aşağı kaydırıp "Ana Ekrana Ekle" seçeneğine dokunun.
+  4) Sağ üstten "Ekle"ye dokunun — RandevuPro simgesi ana ekranınıza eklenir.
+
+KURULUMDAN SONRA:
+  - Ana ekranda RandevuPro logosuyla bir simge görünür.
+  - Simgeye dokunduğunuzda panel, tarayıcı adres çubuğu olmadan, ayrı bir
+    uygulama penceresi gibi açılır.
+  - Panel verileri her açılışta ağdan (internet) güncel olarak çekilir;
+    çevrimdışıyken sadece son görülen arayüz gösterilir (veri güncellenmez).
+
+NOTLAR / SINIRLAMALAR:
+  - iOS'ta service worker desteği Android'e göre daha kısıtlıdır; "ana ekrana
+    ekle" simgesi ve tam ekran açılma her iki platformda da çalışır, ancak
+    çevrimdışı önbellekleme iOS'ta bazı durumlarda daha az güvenilir olabilir.
+  - Offline modda yalnızca arayüz (HTML/CSS/ikonlar) önbellekten gösterilir;
+    işletme listesi, istatistikler gibi canlı veriler için internet bağlantısı
+    gerekir.

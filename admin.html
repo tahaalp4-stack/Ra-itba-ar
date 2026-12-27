@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RandevuPro — Yönetim</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#080808">
+<link rel="manifest" href="/admin-manifest.json">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RandevuPro">
+<link rel="apple-touch-icon" href="/admin-icon-180.png">
+<style>
+  :root{
+    --bg:#080808; --bg-2:#0e0e11; --card:#131313; --card-2:#181818;
+    --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.11);
+    --gold:#d4af37; --gold-2:#f0d98a; --gold-3:rgba(212,175,55,.12);
+    --txt:#f2eee6; --muted:#928d84;
+    --ok:#43c463; --warn:#e0a13a; --bad:#c4564a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5; min-height:100dvh; -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+  a{color:inherit;text-decoration:none}
+  .hidden{display:none !important}
+  .serif{font-family:Georgia,'Times New Roman',serif}
+  .muted{color:var(--muted)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* ---------- GİRİŞ ---------- */
+  #lock{
+    position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;padding:32px 22px;
+    background:
+      radial-gradient(70% 50% at 50% 0%,rgba(212,175,55,.10),transparent 70%),
+      radial-gradient(50% 40% at 50% 100%,rgba(212,175,55,.05),transparent 70%),
+      var(--bg);
+  }
+  .lock-brand{display:flex;align-items:center;gap:12px;margin-bottom:30px}
+  .mark{
+    width:48px;height:48px;flex:0 0 auto;border-radius:50%;
+    display:grid;place-items:center;
+    border:1px solid rgba(212,175,55,.55);
+    background:linear-gradient(145deg,#1a160c,#0c0b08);
+    box-shadow:0 8px 22px -8px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.06);
+    font-family:Georgia,serif;font-size:17px;letter-spacing:.04em;color:var(--gold-2);
+  }
+  .lock-brand div b{font-family:Georgia,serif;font-size:20px;letter-spacing:.05em;display:block;line-height:1.1;font-weight:500}
+  .lock-brand div span{font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+  #lock h1{font-family:Georgia,serif;font-size:30px;font-weight:500;text-align:center;margin-bottom:8px}
+  #lockSub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px;max-width:320px;line-height:1.6}
+  .lock-card{
+    width:100%;max-width:380px;background:linear-gradient(165deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:20px;padding:20px 18px 18px;
+    box-shadow:0 30px 70px -40px #000;
+  }
+  .lock-card label{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#9c968b;margin-bottom:7px;font-weight:600}
+  .lock-card input{
+    width:100%;padding:13px 14px;border-radius:12px;background:#0b0b0b;border:1px solid var(--line-2);
+    color:var(--txt);font-size:15px;letter-spacing:.03em;transition:.18s;
+  }
+  .lock-card input:focus{outline:none;border-color:rgba(212,175,55,.6);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+  .lock-card .btn{width:100%;margin-top:12px}
+  #lockErr{font-size:12.5px;color:#ff9d8f;min-height:19px;margin-top:10px;text-align:center;line-height:1.45}
+  .lock-foot{margin-top:26px;font-size:11px;color:#5f5b53;text-align:center;max-width:320px;line-height:1.7}
+
+  /* ---------- BUTONLAR ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;
+    border-radius:12px;font-size:13px;font-weight:600;transition:.18s;white-space:nowrap;
+    border:1px solid transparent;line-height:1.2;
+  }
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-gold{background:linear-gradient(135deg,#e9cf85,var(--gold) 45%,#b8912f);color:#141005}
+  .btn-gold:hover{filter:brightness(1.06)}
+  .btn-gold:active{transform:scale(.98)}
+  .btn-ghost{border-color:var(--line-2);color:#d6d0c4;background:var(--card)}
+  .btn-ghost:hover{border-color:rgba(212,175,55,.45);color:var(--gold-2)}
+  .btn-danger{border-color:rgba(196,86,74,.4);color:#e99b8f;background:rgba(196,86,74,.08)}
+  .btn-danger:hover{background:rgba(196,86,74,.16);border-color:rgba(196,86,74,.65)}
+  .btn-sm{padding:8px 11px;font-size:11.5px;border-radius:10px}
+  .btn svg{flex:0 0 auto}
+  .icon-btn{
+    width:38px;height:38px;border-radius:11px;border:1px solid var(--line-2);background:var(--card);
+    display:grid;place-items:center;color:#c9c3b7;transition:.18s;flex:0 0 auto;
+  }
+  .icon-btn:hover{border-color:rgba(212,175,55,.45);color:var(--gold-2)}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    outline:2px solid rgba(212,175,55,.75);outline-offset:2px;
+  }
+
+  /* ---------- ÜST BAR ---------- */
+  #app{padding-bottom:48px}
+  .topbar{
+    position:sticky;top:0;z-index:20;background:rgba(8,8,8,.92);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);padding:12px 0;
+  }
+  .topbar-in{max-width:1060px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px}
+  .topbar .mark{width:36px;height:36px;font-size:13px}
+img.mark{object-fit:contain;border-radius:10px;border:0;background:transparent;box-shadow:none;padding:2px}
+  .tb-name{font-family:Georgia,serif;font-size:17px;line-height:1.15;font-weight:500}
+  .tb-sub{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-top:2px}
+  .tb-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+
+  /* ---------- ÖZET ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 16px}
+  .stat{
+    position:relative;overflow:hidden;
+    background:linear-gradient(160deg,var(--card-2),var(--card));border:1px solid var(--line);
+    border-radius:15px;padding:14px 15px;
+  }
+  .stat::before{
+    content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+    background:linear-gradient(180deg,#e2c98c,#b08322 60%,#8a6512);opacity:.75;
+  }
+  .stat b{display:block;font-size:23px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .stat span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .stat.gold b{color:var(--gold-2)}
+
+  .section-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+  .section-head h2{font-family:Georgia,serif;font-size:21px;font-weight:500}
+  .section-head .count{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .section-head .btn{margin-left:auto}
+
+  /* ---------- İŞLETME KARTLARI ---------- */
+  .biz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  .biz{
+    background:linear-gradient(165deg,var(--card-2),var(--card));border:1px solid var(--line);
+    border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;
+    transition:.2s;min-width:0;
+  }
+  .biz:hover{border-color:rgba(212,175,55,.28)}
+  .biz.passive{opacity:.72}
+  .biz-head{display:flex;align-items:flex-start;gap:10px}
+  .biz-title{min-width:0;flex:1}
+  .biz-title h3{font-family:Georgia,serif;font-size:20px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+  .biz-sub{font-size:11px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .biz-sub code{color:var(--gold-2);background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.18);border-radius:6px;padding:1px 6px;font-size:10.5px}
+  .badge{
+    font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;
+    font-weight:700;white-space:nowrap;flex:0 0 auto;
+  }
+  .badge.on{background:rgba(67,196,99,.13);color:#7ddb96;border:1px solid rgba(67,196,99,.35)}
+  .badge.off{background:rgba(196,86,74,.12);color:#e48d80;border:1px solid rgba(196,86,74,.35)}
+  .biz-meta{font-size:12px;color:#b3ada2;display:flex;flex-direction:column;gap:3px}
+  .biz-meta div{display:flex;gap:7px;align-items:flex-start;min-width:0}
+  .biz-meta svg{flex:0 0 auto;margin-top:2px;color:#6f6a5f}
+  .biz-meta span{overflow-wrap:anywhere}
+  .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .mini{
+    background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:11px;padding:8px 9px;min-width:0;
+  }
+  .mini b{display:block;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere}
+  .mini span{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;display:block;margin-top:2px}
+  .mini.gold b{color:var(--gold-2)}
+  .biz-actions{display:flex;flex-wrap:wrap;gap:7px;padding-top:4px;border-top:1px dashed rgba(255,255,255,.07);margin-top:auto}
+  .biz-actions .btn{flex:1 1 auto}
+  .biz-actions .wide{flex-basis:100%}
+  .empty{
+    border:1px dashed var(--line-2);border-radius:18px;padding:40px 20px;text-align:center;
+    background:radial-gradient(120px 60px at 50% 0,rgba(212,175,55,.07),transparent 70%),rgba(255,255,255,.012);
+  }
+  .empty h3{font-family:Georgia,serif;font-size:20px;font-weight:500;margin-bottom:6px}
+  .empty p{font-size:12.5px;color:var(--muted);line-height:1.7;max-width:380px;margin:0 auto 16px}
+  .skeleton{height:190px;border-radius:18px;background:linear-gradient(100deg,var(--card) 30%,var(--card-2) 50%,var(--card) 70%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .loading-note{font-size:12px;color:var(--muted);text-align:center;padding:26px 0}
+
+  /* ---------- MODAL / SHEET ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(0,0,0,.72);backdrop-filter:blur(5px);padding:0;
+    opacity:0;pointer-events:none;transition:.22s;
+  }
+  .modal.open{opacity:1;pointer-events:auto}
+  .sheet{
+    width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+    background:linear-gradient(180deg,#131313,#0e0e0e);
+    border:1px solid var(--line-2);border-radius:22px 22px 0 0;
+    padding:20px 18px calc(24px + env(safe-area-inset-bottom));
+    transform:translateY(22px);transition:.22s;
+    box-shadow:0 -24px 60px -30px #000;
+  }
+  .modal.open .sheet{transform:none}
+  .sheet.wide{max-width:660px}
+  .sheet.narrow{max-width:440px}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .sheet-head h3{font-family:Georgia,serif;font-size:23px;font-weight:500;line-height:1.2}
+  .sheet-head .icon-btn{background:rgba(255,255,255,.04)}
+  .f{margin-bottom:12px}
+  .f label,.f .lbl{
+    display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9c968b;
+    margin-bottom:6px;font-weight:600;
+  }
+  .f input,.f select,.f textarea{
+    width:100%;padding:11px 13px;border-radius:11px;background:#0b0b0b;
+    border:1px solid var(--line-2);color:var(--txt);font-size:14.5px;transition:.18s;
+  }
+  .f input:focus,.f select:focus,.f textarea:focus{
+    outline:none;border-color:rgba(212,175,55,.55);box-shadow:0 0 0 3px rgba(212,175,55,.10);
+  }
+  .f input[readonly]{color:#8f8a80;background:#090909}
+  .f textarea{resize:vertical;min-height:62px}
+  .f .hint{font-size:10.5px;color:#8c877c;line-height:1.55;margin-top:5px}
+  .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .check{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#c5bfb3;margin:4px 0 12px;cursor:pointer;user-select:none}
+  .check input{width:18px;height:18px;accent-color:var(--gold);margin-top:1px;flex:0 0 auto;cursor:pointer}
+  .check b{color:#e8e1d1;font-weight:600}
+  .modal-err{
+    display:none;font-size:12px;color:#ff9d8f;background:rgba(196,86,74,.1);
+    border:1px solid rgba(196,86,74,.3);padding:10px 12px;border-radius:10px;margin-bottom:12px;line-height:1.5;
+  }
+  .modal-err.show{display:block}
+  .modal-actions{display:flex;gap:8px;margin-top:16px}
+  .modal-actions .btn{flex:1}
+  .divider{height:1px;background:var(--line);margin:16px 0}
+  .sec-title{font-family:Georgia,serif;font-size:16px;color:var(--gold-2);margin:4px 0 10px;font-weight:500}
+
+  /* hizmet editörü */
+  .svc-head,.svc-row{display:grid;grid-template-columns:1fr 88px 74px 34px;gap:7px;align-items:center}
+  .svc-head{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#8c877c;margin-bottom:5px;font-weight:600}
+  .svc-row{margin-bottom:7px}
+  .svc-row input{width:100%;padding:9px 10px;border-radius:9px;background:#0b0b0b;border:1px solid var(--line-2);color:var(--txt);font-size:13.5px}
+  .svc-row input:focus{outline:none;border-color:rgba(212,175,55,.55)}
+  .svc-del{width:34px;height:34px;border-radius:9px;border:1px solid rgba(196,86,74,.35);color:#e48d80;background:rgba(196,86,74,.08);display:grid;place-items:center;font-size:15px}
+  .svc-del:hover{background:rgba(196,86,74,.18)}
+  .svc-add{width:100%;margin-top:4px;padding:9px 12px;font-size:12px;border-radius:10px;border:1px dashed var(--line-2);color:#cfc9bb;background:transparent;display:flex;align-items:center;justify-content:center;gap:6px}
+  .svc-add:hover{border-color:rgba(212,175,55,.45);color:var(--gold-2)}
+  .svc-preview{font-size:12px;color:#b9b3a7;line-height:1.7}
+  .svc-preview div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .svc-preview div:last-child{border-bottom:0}
+  .svc-preview b{color:var(--gold-2);font-weight:600;white-space:nowrap}
+  .svc-preview span{color:#6f6a5f;font-size:11px;margin-left:6px}
+
+  /* başarı / sonuç kutuları */
+  .result-box{
+    background:radial-gradient(200px 90px at 50% 0,rgba(212,175,55,.10),transparent 70%),rgba(255,255,255,.02);
+    border:1px solid rgba(212,175,55,.25);border-radius:16px;padding:16px;margin-bottom:12px;
+  }
+  .result-box h4{font-family:Georgia,serif;font-size:19px;font-weight:500;margin-bottom:4px}
+  .result-box p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+  .kv{margin-bottom:11px}
+  .kv .k{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#9c968b;font-weight:600;margin-bottom:4px}
+  .kv .v{display:flex;align-items:center;gap:8px;background:#0b0b0b;border:1px solid var(--line-2);border-radius:10px;padding:9px 11px;min-width:0}
+  .kv .v code{flex:1;min-width:0;font-size:12px;color:var(--gold-2);overflow-wrap:anywhere;line-height:1.5}
+  .copy-btn{
+    flex:0 0 auto;padding:5px 9px;border-radius:7px;font-size:10.5px;font-weight:600;
+    border:1px solid rgba(212,175,55,.35);color:var(--gold-2);background:rgba(212,175,55,.08);
+  }
+  .copy-btn:hover{background:rgba(212,175,55,.16)}
+
+  /* ---------- TOAST ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:90;
+    background:#1c1c1c;border:1px solid rgba(212,175,55,.35);color:#f0ead9;font-size:12.5px;font-weight:600;
+    padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;
+    max-width:calc(100vw - 32px);text-align:center;line-height:1.4;
+    box-shadow:0 18px 40px -20px #000;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.err{border-color:rgba(196,86,74,.6);color:#ffb3a7}
+  #toast.ok{border-color:rgba(67,196,99,.5);color:#b9efc6}
+
+  @media(min-width:700px){
+    .modal{align-items:center;padding:24px}
+    .sheet{border-radius:22px;transform:translateY(14px) scale(.985)}
+    .modal.open .sheet{transform:none}
+  }
+  @media(max-width:720px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .biz-grid{grid-template-columns:1fr}
+    .f2,.f3{grid-template-columns:1fr}
+    .svc-head{display:none}
+    .svc-row{grid-template-columns:1fr 1fr 72px 34px;gap:6px}
+    .svc-row .svc-name{grid-column:1 / -1}
+  }
+  @media(max-width:420px){
+    .lock-brand div b{font-size:18px}
+    #lock h1{font-size:26px}
+    .biz{padding:14px}
+    .mini-stats{gap:5px}
+    .mini{padding:7px}
+    .mini b{font-size:13.5px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+</style>
+<link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABbklEQVR42qWTTSiDcRzHP8//mbLZolEULqK4KYpEyE1KcpBCoVy83LzEaolSmigH5SWUAylcFBdEQ8vBQnaSvERkB217bNoeB9QyGfM5/uv76ff79f9KfKCP0ar8AZdbkQBEJOHgjBRJOBjN14cxcxlN9RUENHGoARUkULw+hkbWGJ/aCBF8O0FBbirRWi1RmiiMxljyctJpri+hvXOWucW9nwWNDbX4fH50Oi0np+cc2mwATFrqKMrPJKvQ9PMKpp4OnE4nHuWFrZ14xKuDq3vY3LZTXpwY/gZuj8LE9ALWfRs3N7dI+HF5XmlJe8Fh3wsRiBCjLIOqMmjuZn11gQSjgepiPdlpKqOzjl8INIKHxye6+wbIyEinr7MVo86LZf6edetzeIEsZGINei4ur+kfHKayqoY7qZTdY9f7dOEEdvsZ1oMjZFkwM7fI0vIKvV1tpCQn4Q8EfvcP/oLgn4jPVkWCy61IIriakdT5DVHvgdghfTZVAAAAAElFTkSuQmCC">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEfklEQVR42s2Xa4iUVRjHf+e878zuOrM74+i6u+OaRGQqUW5pIZqVlCWKIUsgpBZSdjO0D1YgUZCZNxRRi/oQZhAIUUqWUpmu5q1cSlndvOxlcm8ze5vr7uzM+57Th5HNzB1klnZ7Phxe3nM4z+/5n+dcHsFNzO0q0PwHFk/0ihv/iaFwnA1EDrXzG33JoXZ+I4RkmE0MR/TXm5mtc+Ob01g4dwrxdBH5BR6EWYCQEiEywgkhEUIghMa2NW3Bbg4eOssnnx2ioyuGYUiUrdC5KlDsy2f31vlMrZhM0nZh5LmQwgAh0FojEAiZgUmlLdAatyufhkCQlWt2c+zEH5iGxLJV7kvgL3Hz+gszmTTxDgznCKQ00EpnHAuQQmIYEn+pl+LRRXR1xxlR4ERKycIlWzh15nLuOWAaBpZt/z1YiH98K6X6D5OyUi9PL3iAVS/OxdaK/DwH9YEQ8xZtJhZPDghgOJ2OdwfqVHpgcfS1Pt9IL+PKy2j8s43T1XXUXLxK5bz7SPT0Ue730t4ZpfpsIDcFNq57m/y8vP5IARQa0zBoD7Wz4+NdJBI9OJ0m8Xgv/pJCWoIx3ntrAcsXz6KnT3HufICnlu7MbRfMeewRCt0ulFL9EWs06XSaspIxhCMRtn+0i1QqzezpYxEIWkMx9n//O0srK0ilFLeVuXLfhtFoBNuyUEphOkxAgRaApiFwld/O1TL/4WJmTi3hl5ow3/wUZNLECXR0hoiFgygNmSZHAEOaSClxOE3WvLOBuroGpGGAgHB3hKbmVsaX5QOK/VWdOEzJlSv13H/3KLA6SSbTxOJW7gBaazSglaa29hJX6hv/NSbQmiTQmsQ0BGhNyrKYM72QZKwJlVacr43lDgAgBVi2hd9fwsrXllNUmMmJcDjKpq0fkkj0UD62jPO1lwB4dJqHh+41aW7ppMhtsvfH5sEBKK3JczpobGzi6PGT7NzyPm3BDrzeQsaPL2fxcysIBOop8TmYVeFi4WwfLcE+PG6Tql8jVJ2JZp0/6zmw7NlFOJ0GINn/3Q8cOXoSr9fDlHsm09zcxl133k5e3gj62n9myZPFlI826Y6mEVrTFOxj254QiV6VXeFbyQGutUII1m3YzoULF/H5PIRCHSxdXMnYCU9wqaGDVFqTStpU18bZ+HmIjm4LIcgdAARCZ2awr50FiZ4Eb6xZS7KvD8NhkkwkeOXVFdSFx1FT38uXVXE+/TZCd8xGZPJyEABao9BoWyNlBsTpcHDxcj1r12/D6yki0ZukpNjD8pdXs+dwjJqGJFKIfueCQQBoFOjMUkSjcQAs28Y0Db7ed4Av9uyltLSY9vZOZjxYwepVL2UmlbI/cj0YACEkY4pHcfDQEZpb2pBSopRC2QopJR9s2s6JU9X4y0rpCkd4ftkzPD57FpZtYxi39trLugsWVS7gq30HWL95B5ZlX6dMRtp02uJw1XEKi9yM8o0EYMb0qRw7fpqu7giGlP13yP/2TTjsr2J5s3JpqCye6BXDr8BAReNQ1YcyW+U6FMWpGO7y/C9XrwXNdksoDwAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/png" sizes="48x48" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+</head>
+<body>
+
+<!-- ================= GİRİŞ ================= -->
+<div id="lock">
+  <div class="lock-brand">
+    <img class="mark" src="data:image/png;base64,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" alt="RandevuPro" aria-hidden="true">
+    <div>
+      <b>RandevuPro</b>
+      <span>Yönetim Paneli</span>
+    </div>
+  </div>
+  <h1>Yönetim Girişi</h1>
+  <p id="lockSub">Randevu sistemine kayıtlı tüm işletmeleri yönetmek için yönetici anahtarınızı girin.</p>
+  <form class="lock-card" id="loginForm" autocomplete="off" novalidate>
+    <label for="adminKey">Yönetici Anahtarı</label>
+    <input id="adminKey" type="password" placeholder="RB-ADMIN-••••" autocomplete="current-password" spellcheck="false" autocapitalize="off">
+    <button class="btn btn-gold" id="loginBtn" type="submit">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      Giriş Yap
+    </button>
+    <div id="lockErr" role="alert" aria-live="polite"></div>
+  </form>
+  <div class="lock-foot">Bu sayfa yalnızca yetkili yöneticiler içindir.<br>Müşteri sitesi ve işletme paneli bu sayfaya bağlantı vermez.</div>
+</div>
+
+<!-- ================= UYGULAMA ================= -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-in">
+      <img class="mark" src="data:image/png;base64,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" alt="RandevuPro" aria-hidden="true">
+      <div>
+        <div class="tb-name">RandevuPro — Yönetim</div>
+        <div class="tb-sub">Süper Yönetici Paneli</div>
+      </div>
+      <div class="tb-actions">
+        <button class="icon-btn" id="refreshBtn" title="Yenile" aria-label="Yenile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>
+          Çıkış
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats" aria-label="Genel özet">
+      <div class="stat"><b id="ovBiz">—</b><span>Toplam İşletme</span></div>
+      <div class="stat"><b id="ovActive">—</b><span>Aktif İşletme</span></div>
+      <div class="stat gold"><b id="ovMonth">—</b><span>Bu Ay Randevu</span></div>
+      <div class="stat"><b id="ovMsg">—</b><span>Toplam Mesaj</span></div>
+    </section>
+
+    <div class="section-head">
+      <h2>İşletmeler</h2>
+      <span class="count" id="bizCount">0</span>
+      <button class="btn btn-gold" id="newBizBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+        Yeni İşletme
+      </button>
+    </div>
+
+    <div id="bizList" class="biz-grid" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- ================= YENİ İŞLETME ================= -->
+<div class="modal" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+  <div class="sheet wide">
+    <div class="sheet-head">
+      <h3 id="newTitle">Yeni İşletme</h3>
+      <button class="icon-btn" data-close="newModal" aria-label="Kapat">✕</button>
+    </div>
+
+    <form id="newForm" autocomplete="off" novalidate>
+      <div class="modal-err" id="newErr" role="alert"></div>
+      <div class="f2">
+        <div class="f">
+          <label for="nbName">İşletme adı *</label>
+          <input id="nbName" type="text" placeholder="Örn. Kuaför Deniz" maxlength="120">
+        </div>
+        <div class="f">
+          <label for="nbSlug">İşletme kodu (slug) *</label>
+          <input id="nbSlug" type="text" placeholder="kuafordeniz" maxlength="60" spellcheck="false" autocapitalize="off">
+          <div class="hint">Küçük harf, boşluksuz. Site linkinde kullanılır: ?isletme=<b id="nbSlugPreview">slug</b></div>
+        </div>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="nbTagline">Slogan / rol</label>
+          <input id="nbTagline" type="text" placeholder="Örn. Erkek Kuaförü" maxlength="120">
+        </div>
+        <div class="f">
+          <label for="nbPhone">Telefon</label>
+          <input id="nbPhone" type="tel" placeholder="05XX XXX XX XX" maxlength="30">
+        </div>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="nbWa">WhatsApp numarası</label>
+          <input id="nbWa" type="tel" placeholder="905XXXXXXXXX" maxlength="30">
+        </div>
+        <div class="f">
+          <label for="nbKey">Şifre (owner_key)</label>
+          <input id="nbKey" type="text" placeholder="Boş bırakılırsa otomatik üretilir" maxlength="60" spellcheck="false" autocapitalize="off">
+        </div>
+      </div>
+      <div class="f">
+        <label for="nbAddress">Adres</label>
+        <textarea id="nbAddress" placeholder="Mahalle, cadde, no / ilçe / il" maxlength="300"></textarea>
+      </div>
+
+      <div class="f">
+        <div class="lbl">Başlangıç hizmetleri</div>
+        <div class="svc-preview" id="nbServicesPreview"></div>
+        <div class="hint">Yeni işletme bu varsayılan hizmetlerle açılır; sonradan “Detay/Düzenle” ile değiştirebilirsiniz.</div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="nbActive" checked>
+        <span><b>İşletme aktif</b> — pasif işletmenin sitesi ve paneli kapanır.</span>
+      </label>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="newModal">Vazgeç</button>
+        <button class="btn btn-gold" id="newSubmit" type="submit">Oluştur</button>
+      </div>
+    </form>
+
+    <div id="newSuccess" class="hidden">
+      <div class="result-box">
+        <h4>İşletme oluşturuldu</h4>
+        <p>Linkleri ve şifreyi işletme sahibine iletin. Şifre yalnızca bu ekranda ve Detay/Düzenle bölümünde görünür.</p>
+        <div class="kv">
+          <div class="k">İşletme adı</div>
+          <div class="v"><code id="nsName"></code></div>
+        </div>
+        <div class="kv">
+          <div class="k">İşletme kodu (slug)</div>
+          <div class="v"><code id="nsSlug"></code><button type="button" class="copy-btn" data-copy-target="nsSlug">Kopyala</button></div>
+        </div>
+        <div class="kv">
+          <div class="k">Şifre (owner_key)</div>
+          <div class="v"><code id="nsKey"></code><button type="button" class="copy-btn" data-copy-target="nsKey">Kopyala</button></div>
+        </div>
+        <div class="kv">
+          <div class="k">Site linki</div>
+          <div class="v"><code id="nsSite"></code><button type="button" class="copy-btn" data-copy-target="nsSite">Kopyala</button></div>
+        </div>
+        <div class="kv" style="margin-bottom:0">
+          <div class="k">Panel linki</div>
+          <div class="v"><code id="nsPanel"></code><button type="button" class="copy-btn" data-copy-target="nsPanel">Kopyala</button></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="newAgainBtn">Yeni işletme daha ekle</button>
+        <button class="btn btn-gold" type="button" data-close="newModal">Tamam</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DETAY / DÜZENLE ================= -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="sheet wide">
+    <div class="sheet-head">
+      <h3 id="editTitle">Detay / Düzenle</h3>
+      <button class="icon-btn" data-close="editModal" aria-label="Kapat">✕</button>
+    </div>
+    <div id="editLoading" class="loading-note">Yükleniyor…</div>
+    <form id="editForm" class="hidden" autocomplete="off" novalidate>
+      <div class="modal-err" id="editErr" role="alert"></div>
+
+      <div class="sec-title">Temel bilgiler</div>
+      <div class="f2">
+        <div class="f">
+          <label for="edName">İşletme adı *</label>
+          <input id="edName" type="text" maxlength="120">
+        </div>
+        <div class="f">
+          <label for="edSlug">İşletme kodu (değiştirilemez)</label>
+          <input id="edSlug" type="text" readonly tabindex="-1">
+        </div>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="edTagline">Slogan / rol</label>
+          <input id="edTagline" type="text" maxlength="120">
+        </div>
+        <div class="f">
+          <label for="edPlan">Plan</label>
+          <input id="edPlan" type="text" list="planList" placeholder="standart" maxlength="40">
+          <datalist id="planList"><option value="standart"></option><option value="pro"></option><option value="premium"></option></datalist>
+        </div>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="edPhone">Telefon</label>
+          <input id="edPhone" type="tel" maxlength="30">
+        </div>
+        <div class="f">
+          <label for="edWaPhone">WhatsApp numarası</label>
+          <input id="edWaPhone" type="tel" maxlength="30">
+        </div>
+      </div>
+      <div class="f">
+        <label for="edAddress">Adres</label>
+        <textarea id="edAddress" maxlength="300"></textarea>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="edHoursMon">Çalışma saatleri (Pzt–Cmt)</label>
+          <input id="edHoursMon" type="text" placeholder="09:00-22:30" maxlength="40">
+        </div>
+        <div class="f">
+          <label for="edHoursSun">Pazar</label>
+          <input id="edHoursSun" type="text" placeholder="kapalı" maxlength="40">
+        </div>
+      </div>
+      <div class="f">
+        <label for="edOwnerKey">Şifre (owner_key)</label>
+        <div style="display:flex;gap:7px">
+          <input id="edOwnerKey" type="text" maxlength="60" spellcheck="false" autocapitalize="off">
+          <button type="button" class="btn btn-ghost btn-sm" data-copy-target="edOwnerKey" style="flex:0 0 auto">Kopyala</button>
+        </div>
+        <div class="hint">İşletme sahibi panele bu işletme kodu ve şifre ile giriş yapar. Şifreyi değiştirmek için yazıp kaydedin veya “Şifre Sıfırla”yı kullanın.</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec-title">Durum</div>
+      <div class="f2">
+        <label class="check"><input type="checkbox" id="edActive"><span><b>Aktif</b> — site ve panel erişimi açık</span></label>
+        <label class="check"><input type="checkbox" id="edSiteOpen"><span><b>Site açık</b> — online randevu alınabilir</span></label>
+        <label class="check"><input type="checkbox" id="edBooking"><span><b>Kayıt mesajı</b> — randevu oluşunca WhatsApp</span></label>
+        <label class="check"><input type="checkbox" id="edWaEnabled"><span><b>WhatsApp açık</b> — hatırlatma/onay mesajları</span></label>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec-title">Hizmetler</div>
+      <div class="svc-head">
+        <div>Hizmet adı</div><div>Fiyat (₺)</div><div>Süre (dk)</div><div></div>
+      </div>
+      <div id="edServices"></div>
+      <button type="button" class="svc-add" id="edAddService">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        Hizmet ekle
+      </button>
+
+      <div class="divider"></div>
+      <div class="sec-title">WhatsApp &amp; şablonlar</div>
+      <div class="f">
+        <label for="edWaToken">WhatsApp token</label>
+        <input id="edWaToken" type="text" placeholder="Değiştirmek için yeni token yazın" spellcheck="false" autocapitalize="off" autocomplete="off">
+        <div class="hint" id="edWaTokenHint">Mevcut token gizlidir.</div>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="edWaPnid">Phone number ID</label>
+          <input id="edWaPnid" type="text" maxlength="80" spellcheck="false" autocapitalize="off">
+        </div>
+        <div class="f">
+          <label for="edWaVerified">Verified name</label>
+          <input id="edWaVerified" type="text" maxlength="120">
+        </div>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="edTplReminder">Hatırlatma şablonu</label>
+          <input id="edTplReminder" type="text" maxlength="120" spellcheck="false">
+        </div>
+        <div class="f">
+          <label for="edTplBooking">Kayıt şablonu</label>
+          <input id="edTplBooking" type="text" maxlength="120" spellcheck="false">
+        </div>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="edTplConfirm">Onay şablonu</label>
+          <input id="edTplConfirm" type="text" maxlength="120" spellcheck="false">
+        </div>
+        <div class="f">
+          <label for="edTplCancel">İptal şablonu</label>
+          <input id="edTplCancel" type="text" maxlength="120" spellcheck="false">
+        </div>
+      </div>
+      <div class="f2">
+        <div class="f">
+          <label for="edReminderMin">Hatırlatma (dakika önce)</label>
+          <input id="edReminderMin" type="number" min="0" max="10080" step="1">
+        </div>
+        <div class="f">
+          <label for="edNtfy">ntfy konusu (topic)</label>
+          <input id="edNtfy" type="text" maxlength="80" spellcheck="false" autocapitalize="off">
+        </div>
+      </div>
+      <div class="f">
+        <label for="edPanelUrl">Panel URL</label>
+        <input id="edPanelUrl" type="url" maxlength="300" spellcheck="false" autocapitalize="off">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="editModal">Vazgeç</button>
+        <button class="btn btn-gold" id="editSubmit" type="submit">Kaydet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= ONAY ================= -->
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="sheet narrow">
+    <div class="sheet-head">
+      <h3 id="confirmTitle">Onay</h3>
+      <button class="icon-btn" data-close="confirmModal" aria-label="Kapat">✕</button>
+    </div>
+    <p id="confirmMsg" style="font-size:13px;color:#c5bfb3;line-height:1.7;margin-bottom:4px"></p>
+    <div class="modal-err" id="confirmErr" role="alert" style="margin-top:12px"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" data-close="confirmModal">Vazgeç</button>
+      <button class="btn btn-danger" id="confirmOk" type="button">Onayla</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= YENİ ŞİFRE SONUCU ================= -->
+<div class="modal" id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+  <div class="sheet narrow">
+    <div class="sheet-head">
+      <h3 id="keyTitle">Yeni Şifre</h3>
+      <button class="icon-btn" data-close="keyModal" aria-label="Kapat">✕</button>
+    </div>
+    <div class="result-box" style="margin-bottom:0">
+      <h4 id="keyBizName">İşletme</h4>
+      <p>Şifre sıfırlandı. Eski şifre artık geçersiz; yeni şifreyi işletme sahibine iletin.</p>
+      <div class="kv" style="margin-bottom:0">
+        <div class="k">Yeni şifre (owner_key)</div>
+        <div class="v"><code id="keyValue"></code><button type="button" class="copy-btn" data-copy-target="keyValue">Kopyala</button></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" type="button" data-close="keyModal">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   YÖNETİM PANELİ — tek dosya, bağımlılıksız
+   ============================================================ */
+const SUPA = {
+  url: 'https://qevtvfvtnfhmdamhklme.supabase.co',
+  key: 'sb_publishable_xO-zvT70YUFwvXF3WG-kzA_5Uewrten'
+};
+const SITE_BASE = 'https://rasitbasarhairdesigner.netlify.app';
+const KEY_STORE = 'rb_admin_key';
+
+const DEFAULT_SERVICES = [
+  { id: 'sac-kesimi', name: 'Saç Kesimi', dur: 30, price: 500 },
+  { id: 'sac-sakal-kesimi', name: 'Saç ve Sakal Kesimi', dur: 30, price: 750 },
+  { id: 'sakal-kesimi', name: 'Sakal Kesimi', dur: 30, price: 250 },
+  { id: 'sac-boyama', name: 'Saç Boyama', dur: 60, price: 700 },
+  { id: 'keratin', name: 'Keratin Bakım ve Düzleştirme', dur: 60, price: 700 }
+];
+
+const state = {
+  key: '',
+  businesses: [],
+  editId: null,
+  editHours: {},
+  editServices: [],
+  confirmAction: null,
+  slugTouched: false,
+  busy: false
+};
+
+/* ---------------- yardımcılar ---------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+function money(n){
+  const v = Number(n || 0);
+  return v.toLocaleString('tr-TR') + ' ₺';
+}
+function fmtDate(s){
+  if (!s) return '—';
+  const p = String(s).slice(0, 10).split('-');
+  if (p.length !== 3) return String(s);
+  return p[2] + '.' + p[1] + '.' + p[0];
+}
+function trSlug(s){
+  const map = { 'ı':'i','İ':'i','I':'i','ş':'s','Ş':'s','ğ':'g','Ğ':'g','ü':'u','Ü':'u','ö':'o','Ö':'o','ç':'c','Ç':'c' };
+  return String(s || '')
+    .replace(/[ıİIşŞğĞüÜöÖçÇ]/g, ch => map[ch] || ch)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '');
+}
+
+let toastTimer;
+function toast(msg, type){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 3200);
+}
+
+function setErr(el, msg){
+  if (!el) return;
+  if (msg){ el.textContent = msg; el.classList.add('show'); }
+  else { el.textContent = ''; el.classList.remove('show'); }
+}
+
+async function copyText(text){
+  const val = String(text == null ? '' : text);
+  if (!val) return false;
+  try {
+    if (navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(val);
+      return true;
+    }
+  } catch(e){}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = val;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e){ return false; }
+}
+
+function supaHeaders(extra){
+  const h = { 'apikey': SUPA.key, 'Content-Type': 'application/json' };
+  if (/^eyJ/.test(SUPA.key)) h['Authorization'] = 'Bearer ' + SUPA.key;
+  return Object.assign(h, extra || {});
+}
+
+async function rpc(fn, payload){
+  let res;
+  try {
+    const ctrl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout)
+      ? AbortSignal.timeout(15000) : undefined;
+    res = await fetch(SUPA.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: supaHeaders(),
+      body: JSON.stringify(payload || {}),
+      signal: ctrl
+    });
+  } catch (e) {
+    if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')){
+      throw new Error('Sunucu yanıt vermedi (zaman aşımı). Tekrar deneyin.');
+    }
+    throw new Error('Ağ hatası: sunucuya ulaşılamadı. İnternetinizi kontrol edin.');
+  }
+  let txt = '';
+  try { txt = await res.text(); } catch(e){}
+  let data = null;
+  if (txt){
+    try { data = JSON.parse(txt); } catch(e){}
+  }
+  if (!res.ok){
+    const ham = (txt || '').replace(/\s+/g, ' ').slice(0, 180);
+    if (/does not exist|Could not find the function/i.test(txt)){
+      throw new Error('Sunucuda yönetim fonksiyonları bulunamadı. admin-panel.sql çalıştırılmış mı?');
+    }
+    if (/yetkisiz/i.test(txt)) throw new Error('yetkisiz');
+    throw new Error('Sunucu hatası (HTTP ' + res.status + ')' + (ham ? ': ' + ham : ''));
+  }
+  if (data === null) throw new Error('Sunucudan geçersiz yanıt geldi.');
+  return data;
+}
+
+/* ---------------- modal yönetimi ---------------- */
+const openModals = [];
+function openModal(id){
+  const m = $(id);
+  if (!m || m.classList.contains('open')) return;
+  m.classList.add('open');
+  openModals.push(id);
+  document.body.style.overflow = 'hidden';
+  const first = m.querySelector('input:not([type=hidden]):not([readonly]), select, textarea, button');
+  if (first) setTimeout(() => { try { first.focus({ preventScroll: true }); } catch(e){} }, 60);
+}
+function closeModal(id){
+  const m = $(id);
+  if (!m) return;
+  m.classList.remove('open');
+  const i = openModals.indexOf(id);
+  if (i >= 0) openModals.splice(i, 1);
+  if (!openModals.length) document.body.style.overflow = '';
+  if (id === 'newModal') resetNewModal();
+  if (id === 'editModal') state.editId = null;
+}
+function closeTopModal(){
+  if (!openModals.length) return;
+  closeModal(openModals[openModals.length - 1]);
+}
+document.addEventListener('click', ev => {
+  const closer = ev.target.closest('[data-close]');
+  if (closer){
+    closeModal(closer.getAttribute('data-close'));
+    return;
+  }
+  if (ev.target.classList && ev.target.classList.contains('modal')){
+    closeModal(ev.target.id);
+    return;
+  }
+  const cp = ev.target.closest('[data-copy-target]');
+  if (cp){
+    const target = $(cp.getAttribute('data-copy-target'));
+    if (target){
+      const val = ('value' in target && target.tagName !== 'CODE') ? target.value : target.textContent;
+      copyText(val).then(ok => toast(ok ? 'Kopyalandı' : 'Kopyalanamadı — elle seçip kopyalayın', ok ? 'ok' : 'err'));
+    }
+  }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && openModals.length){
+    ev.preventDefault();
+    closeTopModal();
+  }
+});
+
+/* ============================================================
+   GİRİŞ / ÇIKIŞ
+   ============================================================ */
+function showLock(msg){
+  $('app').classList.add('hidden');
+  $('lock').classList.remove('hidden');
+  document.body.style.overflow = '';
+  setErr($('lockErr'), msg || '');
+  setTimeout(() => { try { $('adminKey').focus(); } catch(e){} }, 80);
+}
+function showApp(){
+  $('lock').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  setErr($('lockErr'), '');
+}
+function saveKey(k){ try { localStorage.setItem(KEY_STORE, k); } catch(e){} }
+function loadKey(){ try { return localStorage.getItem(KEY_STORE) || ''; } catch(e){ return ''; } }
+function clearKey(){ try { localStorage.removeItem(KEY_STORE); } catch(e){} }
+
+let loggingIn = false;
+async function login(key, silent){
+  if (loggingIn) return;
+  key = String(key || '').trim();
+  if (!key){
+    setErr($('lockErr'), 'Yönetici anahtarı gerekli.');
+    return;
+  }
+  loggingIn = true;
+  const btn = $('loginBtn');
+  const oldHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = 'Doğrulanıyor…';
+  if (!silent) setErr($('lockErr'), '');
+  try {
+    const data = await rpc('admin_login', { p_key: key });
+    if (data && data.ok){
+      state.key = key;
+      saveKey(key);
+      showApp();
+      $('adminKey').value = '';
+      await refresh();
+    } else {
+      clearKey(); state.key = '';
+      showLock('Yönetici anahtarı hatalı. Lütfen kontrol edip tekrar deneyin.');
+    }
+  } catch (e) {
+    showLock(e && e.message ? e.message : 'Giriş yapılamadı.');
+  } finally {
+    loggingIn = false;
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
+}
+
+$('loginForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  login($('adminKey').value, false);
+});
+$('logoutBtn').addEventListener('click', () => {
+  clearKey();
+  state.key = '';
+  state.businesses = [];
+  $('bizList').innerHTML = '';
+  $('ovBiz').textContent = '—';
+  $('ovActive').textContent = '—';
+  $('ovMonth').textContent = '—';
+  $('ovMsg').textContent = '—';
+  while (openModals.length) closeModal(openModals[openModals.length - 1]);
+  showLock('Çıkış yapıldı.');
+});
+
+/* ============================================================
+   VERİ YÜKLEME
+   ============================================================ */
+let refreshing = false;
+async function refresh(showToast){
+  if (refreshing) return;
+  refreshing = true;
+  if (!state.businesses.length){
+    $('bizList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+  }
+  try {
+    const [ov, list] = await Promise.all([
+      rpc('admin_overview', { p_key: state.key }),
+      rpc('admin_businesses', { p_key: state.key })
+    ]);
+    if ((ov && ov.ok === false) || (list && list.ok === false)){
+      const err = (ov && ov.error) || (list && list.error) || 'yetkisiz';
+      if (err === 'yetkisiz'){
+        clearKey(); state.key = ''; state.businesses = [];
+        showLock('Oturum geçersiz. Lütfen tekrar giriş yapın.');
+        return;
+      }
+      throw new Error(err);
+    }
+    paintOverview(ov || {});
+    state.businesses = (list && Array.isArray(list.businesses)) ? list.businesses : [];
+    paintBusinesses();
+    if (showToast) toast('Liste güncellendi', 'ok');
+  } catch (e) {
+    const msg = e && e.message ? e.message : 'Veriler yüklenemedi.';
+    $('bizList').innerHTML = '<div class="empty"><h3>Yüklenemedi</h3><p>' + esc(msg) + '</p><button class="btn btn-ghost" id="retryBtn">Tekrar Dene</button></div>';
+    const rb = $('retryBtn');
+    if (rb) rb.addEventListener('click', () => refresh());
+    toast(msg, 'err');
+  } finally {
+    refreshing = false;
+  }
+}
+
+function paintOverview(ov){
+  $('ovBiz').textContent = ov.businesses != null ? ov.businesses : '0';
+  $('ovActive').textContent = ov.active_businesses != null ? ov.active_businesses : '0';
+  $('ovMonth').textContent = ov.month_appointments != null ? ov.month_appointments : '0';
+  $('ovMsg').textContent = ov.messages != null ? ov.messages : '0';
+}
+
+function paintBusinesses(){
+  const list = state.businesses;
+  $('bizCount').textContent = list.length + ' işletme';
+  if (!list.length){
+    $('bizList').innerHTML = '<div class="empty" style="grid-column:1/-1">'
+      + '<h3>Henüz işletme yok</h3>'
+      + '<p>“Yeni İşletme” ile ilk işletmeyi ekleyin; site ve panel linkleri otomatik oluşturulur.</p>'
+      + '<button class="btn btn-gold" id="emptyNewBtn">+ Yeni İşletme</button></div>';
+    const eb = $('emptyNewBtn');
+    if (eb) eb.addEventListener('click', openNewModal);
+    return;
+  }
+  $('bizList').innerHTML = list.map(b => {
+    const active = b.active !== false;
+    const slug = String(b.slug || '');
+    const siteUrl = SITE_BASE + '/?isletme=' + encodeURIComponent(slug);
+    const panelUrl = SITE_BASE + '/panel.html';
+    const phone = b.phone || b.wa_phone || '—';
+    const lastAppt = b.last_appointment ? fmtDate(b.last_appointment) : '—';
+    return '<article class="biz' + (active ? '' : ' passive') + '" data-id="' + esc(b.id) + '">'
+      + '<div class="biz-head">'
+        + '<div class="biz-title">'
+          + '<h3>' + esc(b.name || 'İsimsiz işletme') + '</h3>'
+          + '<div class="biz-sub"><code>' + esc(slug) + '</code><span>' + esc(b.plan || 'standart') + '</span></div>'
+        + '</div>'
+        + '<span class="badge ' + (active ? 'on' : 'off') + '">' + (active ? 'Aktif' : 'Pasif') + '</span>'
+      + '</div>'
+      + '<div class="biz-meta">'
+        + '<div><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 2z"/></svg><span>' + esc(phone) + '</span></div>'
+        + (b.tagline ? '<div><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/></svg><span>' + esc(b.tagline) + '</span></div>' : '')
+        + '<div><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><span>Son randevu: ' + esc(lastAppt) + '</span></div>'
+      + '</div>'
+      + '<div class="mini-stats">'
+        + '<div class="mini"><b>' + Number(b.appointments_count || 0) + '</b><span>Randevu</span></div>'
+        + '<div class="mini"><b>' + Number(b.customers_count || 0) + '</b><span>Müşteri</span></div>'
+        + '<div class="mini"><b>' + Number(b.expenses_count || 0) + '</b><span>Gider</span></div>'
+        + '<div class="mini"><b>' + Number(b.messages_count || 0) + '</b><span>Mesaj</span></div>'
+        + '<div class="mini gold"><b>' + Number(b.month_appointments || 0) + '</b><span>Bu Ay Randevu</span></div>'
+        + '<div class="mini gold"><b>' + esc(money(b.month_revenue)) + '</b><span>Bu Ay Ciro</span></div>'
+      + '</div>'
+      + '<div class="biz-actions">'
+        + '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + esc(b.id) + '">Detay/Düzenle</button>'
+        + '<button class="btn btn-ghost btn-sm" data-act="toggle" data-id="' + esc(b.id) + '">' + (active ? 'Kapat' : 'Aç') + '</button>'
+        + '<button class="btn btn-ghost btn-sm" data-act="reset" data-id="' + esc(b.id) + '">Şifre Sıfırla</button>'
+        + '<button class="btn btn-danger btn-sm" data-act="delete" data-id="' + esc(b.id) + '">Sil</button>'
+        + '<a class="btn btn-ghost btn-sm wide" href="' + esc(siteUrl) + '" target="_blank" rel="noopener noreferrer">Siteyi Aç ↗</a>'
+        + '<a class="btn btn-ghost btn-sm wide" href="' + esc(panelUrl) + '" target="_blank" rel="noopener noreferrer">Paneli Aç ↗</a>'
+      + '</div>'
+    + '</article>';
+  }).join('');
+}
+
+$('bizList').addEventListener('click', ev => {
+  const btn = ev.target.closest('[data-act]');
+  if (!btn) return;
+  const id = btn.getAttribute('data-id');
+  const act = btn.getAttribute('data-act');
+  const b = state.businesses.find(x => x.id === id);
+  if (!b) return;
+  if (act === 'edit') openEditModal(id);
+  else if (act === 'toggle') toggleActive(b);
+  else if (act === 'reset') askResetKey(b);
+  else if (act === 'delete') askDelete(b);
+});
+
+$('refreshBtn').addEventListener('click', () => refresh(true));
+$('newBizBtn').addEventListener('click', openNewModal);
+
+async function toggleActive(b){
+  const next = !(b.active !== false);
+  try {
+    const data = await rpc('admin_set_active', { p_key: state.key, p_id: b.id, p_active: next });
+    if (!data || !data.ok){
+      toast((data && data.error) || 'İşlem yapılamadı', 'err');
+      return;
+    }
+    toast((b.name || 'İşletme') + (next ? ' açıldı' : ' kapatıldı'), 'ok');
+    await refresh();
+  } catch (e) {
+    toast(e && e.message ? e.message : 'İşlem yapılamadı', 'err');
+  }
+}
+
+/* ============================================================
+   YENİ İŞLETME
+   ============================================================ */
+function paintNewPreview(){
+  $('nbServicesPreview').innerHTML = DEFAULT_SERVICES.map(s =>
+    '<div><span>' + esc(s.name) + '<span>' + s.dur + ' dk</span></span><b>' + esc(money(s.price)) + '</b></div>'
+  ).join('');
+}
+function resetNewModal(){
+  $('newForm').classList.remove('hidden');
+  $('newSuccess').classList.add('hidden');
+  $('newForm').reset();
+  $('nbActive').checked = true;
+  state.slugTouched = false;
+  setErr($('newErr'), '');
+  $('nbSlugPreview').textContent = 'slug';
+  const sb = $('newSubmit');
+  sb.disabled = false;
+  sb.textContent = 'Oluştur';
+}
+function openNewModal(){
+  resetNewModal();
+  paintNewPreview();
+  openModal('newModal');
+}
+$('nbName').addEventListener('input', () => {
+  if (state.slugTouched) return;
+  const s = trSlug($('nbName').value);
+  $('nbSlug').value = s;
+  $('nbSlugPreview').textContent = s || 'slug';
+});
+$('nbSlug').addEventListener('input', () => {
+  state.slugTouched = $('nbSlug').value.trim() !== '';
+  const s = trSlug($('nbSlug').value);
+  $('nbSlugPreview').textContent = s || 'slug';
+});
+$('nbSlug').addEventListener('blur', () => {
+  const s = trSlug($('nbSlug').value);
+  $('nbSlug').value = s;
+  $('nbSlugPreview').textContent = s || 'slug';
+});
+$('newAgainBtn').addEventListener('click', () => {
+  resetNewModal();
+  paintNewPreview();
+  setTimeout(() => { try { $('nbName').focus(); } catch(e){} }, 50);
+});
+$('newForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (state.busy) return;
+  setErr($('newErr'), '');
+  const name = $('nbName').value.trim();
+  const slug = trSlug($('nbSlug').value);
+  if (!name){ setErr($('newErr'), 'İşletme adı zorunlu.'); $('nbName').focus(); return; }
+  if (!slug){ setErr($('newErr'), 'İşletme kodu zorunlu.'); $('nbSlug').focus(); return; }
+  const payload = {
+    name: name,
+    slug: slug,
+    tagline: $('nbTagline').value.trim(),
+    phone: $('nbPhone').value.trim(),
+    wa_phone: $('nbWa').value.trim(),
+    address: $('nbAddress').value.trim(),
+    active: $('nbActive').checked
+  };
+  const key = $('nbKey').value.trim();
+  if (key) payload.owner_key = key;
+
+  state.busy = true;
+  const btn = $('newSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Oluşturuluyor…';
+  try {
+    const data = await rpc('admin_create_business', { p_key: state.key, p_data: payload });
+    if (!data || !data.ok){
+      setErr($('newErr'), (data && data.error) || 'İşletme oluşturulamadı.');
+      return;
+    }
+    $('nsName').textContent = name;
+    $('nsSlug').textContent = data.slug || slug;
+    $('nsKey').textContent = data.owner_key || key;
+    $('nsSite').textContent = SITE_BASE + '/?isletme=' + encodeURIComponent(data.slug || slug);
+    $('nsPanel').textContent = SITE_BASE + '/panel.html';
+    $('newForm').classList.add('hidden');
+    $('newSuccess').classList.remove('hidden');
+    $('newSuccess').scrollIntoView({ block: 'start' });
+    toast('İşletme oluşturuldu', 'ok');
+    refresh();
+  } catch (e) {
+    setErr($('newErr'), e && e.message ? e.message : 'İşletme oluşturulamadı.');
+  } finally {
+    state.busy = false;
+    btn.disabled = false;
+    btn.textContent = 'Oluştur';
+  }
+});
+
+/* ============================================================
+   DETAY / DÜZENLE
+   ============================================================ */
+function paintServicesEditor(){
+  const wrap = $('edServices');
+  if (!state.editServices.length){
+    wrap.innerHTML = '<div class="loading-note" style="padding:10px 0;text-align:left">Hizmet yok. “Hizmet ekle” ile ekleyin.</div>';
+    return;
+  }
+  wrap.innerHTML = state.editServices.map((s, i) =>
+    '<div class="svc-row" data-i="' + i + '">'
+      + '<input class="svc-name" type="text" value="' + esc(s.name) + '" placeholder="Hizmet adı" aria-label="Hizmet adı">'
+      + '<input class="svc-price" type="number" min="0" step="1" value="' + esc(s.price) + '" placeholder="0" aria-label="Fiyat">'
+      + '<input class="svc-dur" type="number" min="5" step="5" value="' + esc(s.dur) + '" placeholder="30" aria-label="Süre (dakika)">'
+      + '<button type="button" class="svc-del" data-del="' + i + '" aria-label="Hizmeti sil">✕</button>'
+    + '</div>'
+  ).join('');
+}
+function readServicesEditor(){
+  const rows = $('edServices').querySelectorAll('.svc-row');
+  const out = [];
+  rows.forEach((row, i) => {
+    const base = state.editServices[i] || {};
+    const name = row.querySelector('.svc-name').value.trim();
+    const price = Number(row.querySelector('.svc-price').value) || 0;
+    const dur = Number(row.querySelector('.svc-dur').value) || 30;
+    if (!name) return;
+    out.push({
+      id: base.id || trSlug(name) || ('hizmet-' + (i + 1)),
+      name: name,
+      dur: dur,
+      price: price,
+      icon: base.icon || 'scissors'
+    });
+  });
+  return out;
+}
+$('edAddService').addEventListener('click', () => {
+  state.editServices = readServicesEditor();
+  state.editServices.push({ id: '', name: '', dur: 30, price: 0, icon: 'scissors' });
+  paintServicesEditor();
+  const rows = $('edServices').querySelectorAll('.svc-row');
+  const last = rows[rows.length - 1];
+  if (last) last.querySelector('.svc-name').focus();
+});
+$('edServices').addEventListener('click', ev => {
+  const del = ev.target.closest('[data-del]');
+  if (!del) return;
+  state.editServices = readServicesEditor();
+  state.editServices.splice(Number(del.getAttribute('data-del')), 1);
+  paintServicesEditor();
+});
+
+async function openEditModal(id){
+  state.editId = id;
+  $('editLoading').classList.remove('hidden');
+  $('editForm').classList.add('hidden');
+  setErr($('editErr'), '');
+  openModal('editModal');
+  try {
+    const data = await rpc('admin_business_get', { p_key: state.key, p_id: id });
+    if (!data || !data.ok){
+      toast((data && data.error) || 'İşletme bulunamadı', 'err');
+      closeModal('editModal');
+      return;
+    }
+    if (state.editId !== id) return;
+    fillEditForm(data.business || {});
+  } catch (e) {
+    toast(e && e.message ? e.message : 'İşletme yüklenemedi', 'err');
+    closeModal('editModal');
+  }
+}
+
+function fillEditForm(b){
+  $('edName').value = b.name || '';
+  $('edSlug').value = b.slug || '';
+  $('edTagline').value = b.tagline || '';
+  $('edPlan').value = b.plan || 'standart';
+  $('edPhone').value = b.phone || '';
+  $('edWaPhone').value = b.wa_phone || '';
+  $('edAddress').value = b.address || '';
+  const hours = (b.hours && typeof b.hours === 'object') ? b.hours : {};
+  state.editHours = Object.assign({}, hours);
+  $('edHoursMon').value = hours.mon_sat || '';
+  $('edHoursSun').value = hours.sun || '';
+  $('edOwnerKey').value = b.owner_key || '';
+  $('edActive').checked = b.active !== false;
+  $('edSiteOpen').checked = b.site_open !== false;
+  $('edBooking').checked = b.booking_enabled !== false;
+  $('edWaEnabled').checked = b.wa_enabled === true;
+  $('edWaToken').value = '';
+  $('edWaToken').type = 'password';
+  $('edWaTokenHint').textContent = b.wa_token_has
+    ? ('Mevcut token: ' + (b.wa_token_masked || ('••••' + (b.wa_token_last4 || ''))) + ' — boş bırakırsanız değişmez.')
+    : 'Tanımlı token yok. Eklerseniz işletme WhatsApp mesajı gönderebilir.';
+  $('edWaPnid').value = b.wa_phone_number_id || '';
+  $('edWaVerified').value = b.wa_verified_name || '';
+  $('edTplReminder').value = b.reminder_template || '';
+  $('edTplBooking').value = b.booking_template || '';
+  $('edTplConfirm').value = b.confirm_template || '';
+  $('edTplCancel').value = b.cancel_template || '';
+  $('edReminderMin').value = b.reminder_minutes != null ? b.reminder_minutes : 60;
+  $('edNtfy').value = b.ntfy_topic || '';
+  $('edPanelUrl').value = b.panel_url || '';
+  state.editServices = Array.isArray(b.services) ? b.services.map(s => ({
+    id: s.id || trSlug(s.name) || '',
+    name: s.name || '',
+    dur: Number(s.dur) || 30,
+    price: Number(s.price) || 0,
+    icon: s.icon || 'scissors'
+  })) : [];
+  paintServicesEditor();
+  $('editLoading').classList.add('hidden');
+  $('editForm').classList.remove('hidden');
+  const sb = $('editSubmit');
+  sb.disabled = false;
+  sb.textContent = 'Kaydet';
+}
+
+$('editForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (state.busy || !state.editId) return;
+  setErr($('editErr'), '');
+  const name = $('edName').value.trim();
+  if (!name){ setErr($('editErr'), 'İşletme adı zorunlu.'); $('edName').focus(); return; }
+  const services = readServicesEditor();
+  const hours = Object.assign({}, state.editHours || {});
+  const monSat = $('edHoursMon').value.trim();
+  const sun = $('edHoursSun').value.trim();
+  if (monSat) hours.mon_sat = monSat; else delete hours.mon_sat;
+  if (sun) hours.sun = sun; else delete hours.sun;
+
+  const payload = {
+    name: name,
+    tagline: $('edTagline').value.trim(),
+    phone: $('edPhone').value.trim(),
+    wa_phone: $('edWaPhone').value.trim(),
+    address: $('edAddress').value.trim(),
+    plan: $('edPlan').value.trim() || 'standart',
+    active: $('edActive').checked,
+    site_open: $('edSiteOpen').checked,
+    booking_enabled: $('edBooking').checked,
+    wa_enabled: $('edWaEnabled').checked,
+    owner_key: $('edOwnerKey').value.trim(),
+    hours: hours,
+    services: services,
+    wa_phone_number_id: $('edWaPnid').value.trim(),
+    wa_verified_name: $('edWaVerified').value.trim(),
+    reminder_template: $('edTplReminder').value.trim(),
+    booking_template: $('edTplBooking').value.trim(),
+    confirm_template: $('edTplConfirm').value.trim(),
+    cancel_template: $('edTplCancel').value.trim(),
+    reminder_minutes: Number($('edReminderMin').value) || 0,
+    ntfy_topic: $('edNtfy').value.trim(),
+    panel_url: $('edPanelUrl').value.trim()
+  };
+  const token = $('edWaToken').value.trim();
+  if (token && token.indexOf('••••') !== 0) payload.wa_token = token;
+  if (!payload.owner_key) delete payload.owner_key;
+
+  state.busy = true;
+  const btn = $('editSubmit');
+  btn.disabled = true;
+  btn.textContent = 'Kaydediliyor…';
+  try {
+    const data = await rpc('admin_update_business', { p_key: state.key, p_id: state.editId, p_data: payload });
+    if (!data || !data.ok){
+      setErr($('editErr'), (data && data.error) || 'Kaydedilemedi.');
+      return;
+    }
+    const id = state.editId;
+    closeModal('editModal');
+    toast('İşletme güncellendi', 'ok');
+    await refresh();
+    const idx = state.businesses.findIndex(x => x.id === id);
+    if (idx >= 0) { /* liste tazelendi */ }
+  } catch (e) {
+    setErr($('editErr'), e && e.message ? e.message : 'Kaydedilemedi.');
+  } finally {
+    state.busy = false;
+    btn.disabled = false;
+    btn.textContent = 'Kaydet';
+  }
+});
+
+/* ============================================================
+   ONAY MODALI (silme / şifre sıfırlama)
+   ============================================================ */
+function openConfirm(opts){
+  $('confirmTitle').textContent = opts.title || 'Onay';
+  $('confirmMsg').textContent = opts.message || '';
+  const ok = $('confirmOk');
+  ok.textContent = opts.okLabel || 'Onayla';
+  ok.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-gold');
+  ok.disabled = false;
+  setErr($('confirmErr'), '');
+  state.confirmAction = opts.action || null;
+  openModal('confirmModal');
+}
+$('confirmOk').addEventListener('click', async () => {
+  if (!state.confirmAction || state.busy) return;
+  const btn = $('confirmOk');
+  const old = btn.textContent;
+  state.busy = true;
+  btn.disabled = true;
+  btn.textContent = 'İşleniyor…';
+  setErr($('confirmErr'), '');
+  try {
+    const res = await state.confirmAction();
+    if (res && res.ok === false){
+      setErr($('confirmErr'), res.error || 'İşlem yapılamadı.');
+      return;
+    }
+    if (res && res.keepOpen) return;
+    closeModal('confirmModal');
+  } catch (e) {
+    setErr($('confirmErr'), e && e.message ? e.message : 'İşlem yapılamadı.');
+  } finally {
+    state.busy = false;
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+});
+
+function askDelete(b){
+  const total = Number(b.appointments_count || 0) + Number(b.customers_count || 0)
+    + Number(b.expenses_count || 0) + Number(b.messages_count || 0);
+  openConfirm({
+    title: 'İşletmeyi sil',
+    message: '“' + (b.name || b.slug) + '” işletmesini silmek üzeresiniz. '
+      + (total > 0
+        ? 'Bu işletmenin kayıtları var (' + total + ' kayıt); silme reddedilecek ve pasife almanız istenecek. '
+        : 'İşletmenin hiç kaydı yok. ')
+      + 'Bu işlem geri alınamaz.',
+    okLabel: 'Sil',
+    danger: true,
+    action: async () => {
+      const data = await rpc('admin_delete_business', { p_key: state.key, p_id: b.id });
+      if (!data || !data.ok) return { ok: false, error: (data && data.error) || 'Silinemedi.' };
+      toast('İşletme silindi', 'ok');
+      await refresh();
+      return { ok: true };
+    }
+  });
+}
+
+function askResetKey(b){
+  openConfirm({
+    title: 'Şifre sıfırla',
+    message: '“' + (b.name || b.slug) + '” işletmesinin panel şifresi (owner_key) yenilenecek. '
+      + 'Mevcut şifre anında geçersiz olur; işletme sahibi yeni şifreyle giriş yapmalıdır.',
+    okLabel: 'Şifreyi Sıfırla',
+    danger: true,
+    action: async () => {
+      const data = await rpc('admin_reset_key', { p_key: state.key, p_id: b.id });
+      if (!data || !data.ok) return { ok: false, error: (data && data.error) || 'Şifre sıfırlanamadı.' };
+      closeModal('confirmModal');
+      $('keyBizName').textContent = b.name || b.slug || 'İşletme';
+      $('keyValue').textContent = data.owner_key || '';
+      openModal('keyModal');
+      toast('Şifre sıfırlandı', 'ok');
+      await refresh();
+      return { ok: true, keepOpen: true };
+    }
+  });
+}
+
+/* ============================================================
+   BAŞLAT
+   ============================================================ */
+(function init(){
+  const saved = loadKey();
+  if (saved){
+    state.key = saved;
+    showApp();
+    $('bizList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    login(saved, true);
+  } else {
+    showLock('');
+  }
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/admin-sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

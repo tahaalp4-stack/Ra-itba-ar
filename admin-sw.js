@@ -1,4 +1,4 @@
-const CACHE_NAME = 'randevupro-admin-v1';
+const CACHE_NAME = 'randevumpro-admin-v1';
 const PRECACHE = [
   '/admin.html',
   '/admin-manifest.json',

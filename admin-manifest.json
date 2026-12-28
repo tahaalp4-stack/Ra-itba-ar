@@ -1,7 +1,7 @@
 {
-  "name": "RandevuPro — Yönetim Paneli",
-  "short_name": "RandevuPro",
-  "description": "RandevuPro çok işletmeli randevu sistemi süper yönetici paneli",
+  "name": "RandevumPro — Yönetim Paneli",
+  "short_name": "RandevumPro",
+  "description": "RandevumPro çok işletmeli randevu sistemi süper yönetici paneli",
   "start_url": "/admin.html",
   "scope": "/admin.html",
   "display": "standalone",

@@ -1,4 +1,4 @@
-RandevuPro — Yönetim Paneli (admin.html) — Telefona Uygulama Olarak Kurma
+RandevumPro — Yönetim Paneli (admin.html) — Telefona Uygulama Olarak Kurma
 ==========================================================================
 
 Panel artık bir PWA (Progressive Web App): telefonunuzun ana ekranına
@@ -11,16 +11,16 @@ ANDROID / CHROME:
   1) Yukarıdaki adresi Chrome'da açın ve yönetici anahtarınızla giriş yapın.
   2) Sağ üstteki ⋮ (üç nokta) menüsüne dokunun.
   3) "Ana ekrana ekle" veya "Uygulamayı yükle" seçeneğine dokunun.
-  4) Onaylayın — RandevuPro simgesi ana ekranınıza eklenir.
+  4) Onaylayın — RandevumPro simgesi ana ekranınıza eklenir.
 
 IPHONE / SAFARI:
   1) Yukarıdaki adresi Safari'de açın.
   2) Alt ortadaki paylaş (kare + yukarı ok) ikonuna dokunun.
   3) Aşağı kaydırıp "Ana Ekrana Ekle" seçeneğine dokunun.
-  4) Sağ üstten "Ekle"ye dokunun — RandevuPro simgesi ana ekranınıza eklenir.
+  4) Sağ üstten "Ekle"ye dokunun — RandevumPro simgesi ana ekranınıza eklenir.
 
 KURULUMDAN SONRA:
-  - Ana ekranda RandevuPro logosuyla bir simge görünür.
+  - Ana ekranda RandevumPro logosuyla bir simge görünür.
   - Simgeye dokunduğunuzda panel, tarayıcı adres çubuğu olmadan, ayrı bir
     uygulama penceresi gibi açılır.
   - Panel verileri her açılışta ağdan (internet) güncel olarak çekilir;

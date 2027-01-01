@@ -2422,7 +2422,7 @@ function createFromMessage(silent){
     note: p.note || '',
     staff: p.staff || '',
     sms: p.sms !== false,
-    status: 'pending',
+    status: 'confirmed',
     source: 'whatsapp'
   });
 
@@ -2430,9 +2430,9 @@ function createFromMessage(silent){
   save(appointments);
   if (supaOn()) cloudInsert(appt, null).then(ok => { if (!ok) toast('Buluta yazılamadı — yerel kaydedildi'); });
 
-  // Onay Bekleyen sekmesine geç ki kart hemen görünsün
-  tab = 'pending';
-  [...document.querySelectorAll('#tabs button')].forEach(x => x.classList.toggle('on', x.dataset.tab === 'pending'));
+  // Panelden eklenen randevu otomatik onaylıdır → Yaklaşan sekmesine geç
+  tab = 'upcoming';
+  [...document.querySelectorAll('#tabs button')].forEach(x => x.classList.toggle('on', x.dataset.tab === 'upcoming'));
   render();
 
   if (!silent) toast('Aktarıldı: ' + appt.name + ' · ' + appt.time);
@@ -4846,7 +4846,7 @@ document.getElementById('manualForm').addEventListener('submit', e => {
     price: money(svc.price),
     staff: staffName,
     date, time, note, sms,
-    status: 'pending',
+    status: 'confirmed',
     source: 'panel'
   });
   appointments.push(appt);

@@ -1603,7 +1603,8 @@ function reconcileLocalWithRemote(iso, remoteItems){
       if (a.status === 'cancelled') return false;                 // iptal edilen
       const age = now - new Date(a.createdAt || 0).getTime();
       if (!(age > 0) || age < 120000) return true;                // yeni kayıt: buluta düşmesini bekle
-      return (remoteItems || []).some(b => b.time === a.time);    // bulutta yoksa hayalet
+      const hm = t => String(t || '').slice(0, 5);
+      return (remoteItems || []).some(b => hm(b.time) === hm(a.time));    // bulutta yoksa hayalet
     });
     if (keep.length !== all.length){
       localStorage.setItem(apptKey(), JSON.stringify(keep));
@@ -1631,7 +1632,7 @@ async function loadRemoteBusy(iso, force){
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rows = await res.json();
       const items = (rows || []).map(b => {
-        const t = b.slot_time || b.time;          /* slot_time: SQL'de "time" ayrılmış kelime olduğu için */
+        const t = String(b.slot_time || b.time || '').slice(0, 5);          /* slot_time: SQL'de "time" ayrılmış kelime olduğu için */
         const start = toMin(t);
         const dur = Number(b.minutes) || 30;
         return { start, end: start + dur, name: '', time: t, staff: b.staff || '', label: 'Dolu' };
@@ -1770,14 +1771,16 @@ function renderSlots(){
     return;
   }
 
-  // önce yerel kayıtlar, sonra (varsa) sunucu verisi
-  const busyNow = busyIntervals(iso);
+  // sunucu varsa önce boş göster, sunucu verisi gelince doldur (yerel hayalet kayıt olmasın)
+  const busyNow = supaOn() ? [] : busyIntervals(iso);
   paintSlots(iso, dur, busyNow, isToday, nowMin);
   loadRemoteBusy(iso).then(res => {
     if (dateInput.value !== iso) return;             // kullanıcı tarihi değiştirdiyse karışma
     if (!res || !res.ok) return;                     // sunucuya ulaşılamadıysa eski görünüm kalsın
     reconcileLocalWithRemote(iso, res.items);        // iptal/silinmiş yerel kayıtları düşür
-    const localNow = busyIntervals(iso);
+    /* Sunucu cevap verdi: dolu saatlerin tek doğru kaynağı sunucudur.
+       Yerel kayıtlar yalnızca sunucu yokken (yedek mod) hesaba katılır. */
+    const localNow = supaOn() ? [] : busyIntervals(iso);
     paintSlots(iso, dur, localNow.concat(res.items), isToday, nowMin);
   });
 }

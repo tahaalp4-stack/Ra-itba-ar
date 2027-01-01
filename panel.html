@@ -6,6 +6,8 @@
 <title>Salon Paneli — Raşit Başar</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#080808">
+<link rel="manifest" href="/panel-manifest.json">
+<link rel="apple-touch-icon" href="/admin-icon-180.png">
 <script>
   try{
     var _t = localStorage.getItem('rb_theme') || 'dark';
@@ -1835,16 +1837,37 @@ function saveCustomerCloud(name, phone){
   }).catch(()=>{});
 }
 
+/* ---------------- sistem bildirimleri (Android'de SW üzerinden) ---------------- */
+let _swReg = null;
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/panel-sw.js', { scope: '/' })
+    .then(r => { _swReg = r; })
+    .catch(() => {});
+  navigator.serviceWorker.ready.then(r => { _swReg = r; }).catch(() => {});
+}
+function showSystemNotification(title, body, tag){
+  try{
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const opts = {
+      body: body || '', tag: tag || 'rb', renotify: true,
+      icon: '/admin-icon-192.png', badge: '/admin-icon-192.png',
+      vibrate: [200, 100, 200], data: { url: '/panel.html' }
+    };
+    if (_swReg && typeof _swReg.showNotification === 'function'){
+      _swReg.showNotification(title, opts).catch(() => { try{ new Notification(title, opts); }catch(e){} });
+    } else if ('serviceWorker' in navigator){
+      navigator.serviceWorker.ready.then(r => r.showNotification(title, opts)).catch(() => { try{ new Notification(title, opts); }catch(e){} });
+    } else {
+      new Notification(title, opts);
+    }
+  }catch(e){}
+}
+
 /* ---------------- yeni randevu bildirimi ---------------- */
 function notifyNew(list){
   const a = list[0] || {};
   const body = `${a.name || ''} · ${a.date || ''} ${a.time || ''} · ${a.service || ''}`;
-  try{
-    if ('Notification' in window && Notification.permission === 'granted'){
-      new Notification(list.length > 1 ? `${list.length} yeni randevu talebi` : 'Yeni randevu talebi',
-        { body, tag: 'rb-new-booking', renotify: true });
-    }
-  }catch(e){}
+  showSystemNotification(list.length > 1 ? `${list.length} yeni randevu talebi` : 'Yeni randevu talebi', body, 'rb-new-booking');
   toast('🔔 Yeni randevu: ' + body);
   try{
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1865,11 +1888,7 @@ function notifyNew(list){
 function notifyStatusChange(a, kind){
   const body = `${a.name || ''} · ${a.date || ''} ${a.time || ''} · ${a.service || ''}`;
   const title = kind === 'cancelled' ? '❌ Müşteri randevuyu iptal etti' : '✅ Müşteri randevuyu onayladı';
-  try{
-    if ('Notification' in window && Notification.permission === 'granted'){
-      new Notification(title, { body, tag: 'rb-status-' + (a.id || ''), renotify: true });
-    }
-  }catch(e){}
+  showSystemNotification(title, body, 'rb-status-' + (a.id || ''));
   toast(title + ': ' + body, 6000);
   try{
     const Ctx = window.AudioContext || window.webkitAudioContext;

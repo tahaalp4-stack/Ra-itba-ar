@@ -5,7 +5,7 @@ Panel artık bir PWA (Progressive Web App): telefonunuzun ana ekranına
 eklediğinizde gerçek bir uygulama gibi, tarayıcı çubuğu olmadan açılır.
 
 ÖNEMLİ: Adres tam olarak şu olmalı:
-  https://rasitbasarhairdesigner.netlify.app/admin.html
+  https://randevumpro.netlify.app/admin.html
 
 ANDROID / CHROME:
   1) Yukarıdaki adresi Chrome'da açın ve yönetici anahtarınızla giriş yapın.

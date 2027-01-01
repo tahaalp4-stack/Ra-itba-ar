@@ -322,7 +322,7 @@ begin
     v_owner,
     v_topic,
     coalesce(nullif(btrim(coalesce(v_data->>'panel_url', '')), ''),
-             'https://rasitbasarhairdesigner.netlify.app/panel.html'),
+             'https://randevumpro.netlify.app/panel.html'),
     coalesce(v_data->>'wa_token', ''),
     coalesce(v_data->>'wa_phone_number_id', ''),
     coalesce(v_data->>'wa_verified_name', ''),

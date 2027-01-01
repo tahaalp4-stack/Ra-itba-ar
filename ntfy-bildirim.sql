@@ -8,7 +8,7 @@ alter table public.appointments add column if not exists push_sent_at timestampt
 
 insert into public.config (k, v) values ('ntfy_topic', 'rasitbasar-642518e4')
   on conflict (k) do update set v = excluded.v;
-insert into public.config (k, v) values ('panel_url', 'https://rasitbasarhairdesigner.netlify.app/panel.html')
+insert into public.config (k, v) values ('panel_url', 'https://randevumpro.netlify.app/panel.html')
   on conflict (k) do nothing;
 
 drop function if exists public.notify_booking(text, text, date, text, text, text);

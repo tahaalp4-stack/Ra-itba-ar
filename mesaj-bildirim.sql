@@ -8,7 +8,7 @@ alter table public.wa_messages add column if not exists read_at timestamptz;
 
 insert into public.config (k, v) values ('ntfy_topic', 'rasitbasar-642518e4')
   on conflict (k) do update set v = excluded.v;
-insert into public.config (k, v) values ('panel_url', 'https://rasitbasarhairdesigner.netlify.app/panel.html')
+insert into public.config (k, v) values ('panel_url', 'https://randevumpro.netlify.app/panel.html')
   on conflict (k) do nothing;
 
 -- gelen mesaj yazılınca telefonuna push at
@@ -28,7 +28,7 @@ begin
   v_msg := 'Kimden: ' || v_who || chr(10) || 'Telefon: ' || NEW.phone || chr(10) || left(coalesce(NEW.text, ''), 200);
   perform net.http_post(
     url := 'https://ntfy.sh',
-    body := jsonb_build_object('topic', v_topic, 'message', v_msg, 'title', 'Yeni WhatsApp mesajı', 'priority', 4, 'click', coalesce(v_url, 'https://rasitbasarhairdesigner.netlify.app/panel.html')),
+    body := jsonb_build_object('topic', v_topic, 'message', v_msg, 'title', 'Yeni WhatsApp mesajı', 'priority', 4, 'click', coalesce(v_url, 'https://randevumpro.netlify.app/panel.html')),
     headers := jsonb_build_object('Content-Type', 'application/json')
   );
   return NEW;

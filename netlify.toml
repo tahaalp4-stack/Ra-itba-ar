@@ -20,3 +20,197 @@
   [headers.values]
     Content-Type = "application/javascript"
     Service-Worker-Allowed = "/"
+
+# Kurulum / SQL dosyalari web'den indirilemesin (yalnizca sahibinde kalsin)
+
+[[redirects]]
+  from = "/ADMIN-PWA-KURULUM.txt"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/BILDIRIM-KURULUM.txt"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/KURULUM-OZET.txt"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/SIFRE-KURTARMA.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/admin-panel.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/aninda-mesaj.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/cok-kiraci.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/gelen-mesajlar.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/gider-duzenle.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/gider-foto.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/giderler.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/mesaj-bildirim.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/mesaj-durumu.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/musteri-rehberi.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify-adres-guncelleme.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/odeme-takibi.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/otomatik-pasif.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/ntfy-bildirim.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/otomatik-hatirlatma.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/sablon-isletme-adi.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/site-durumu.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supabase-kurulum.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wa-iptal.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wa-onay.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/whatsapp-hatirlatma.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/whatsapp-kayit-mesaji.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/odeme-muaf.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netgsm-whatsapp.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/meta-geri-donus.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wa-buton.sql"
+  to = "/"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/alan-adi-guncelle.sql"
+  to = "/"
+  status = 404
+  force = true

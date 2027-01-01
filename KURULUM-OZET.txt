@@ -10,6 +10,7 @@ musteri-rehberi.sql        Müşteri rehberi tablosu + fonksiyonlar
 otomatik-hatirlatma.sql    (Opsiyonel) SMS ile otomatik hatırlatma
 supabase-kurulum.sql       İlk kurulum (tablo + RLS + panel fonksiyonları)
 SIFRE-KURTARMA.sql         Panel şifresi (owner_key) sıfırlama
+netlify-adres-guncelleme.sql  Eski Netlify adresini yeni adresle değiştirir (mevcut kurulum için 1 kez çalıştırın)
 BILDIRIM-KURULUM.txt       ntfy / e-posta / hatırlatma notları
 
 YÜKLEME

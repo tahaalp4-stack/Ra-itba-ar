@@ -38,7 +38,7 @@
     --max:1180px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip;max-width:100%}
   body{
     background:var(--bg);color:var(--txt);
     font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -46,6 +46,7 @@
     -webkit-font-smoothing:antialiased;
   }
   img{display:block;max-width:100%}
+h1,h2,h3,p,a,span,div,li{overflow-wrap:break-word}
   a{color:inherit;text-decoration:none}
   .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 22px}
   section{position:relative}
@@ -100,7 +101,7 @@
   }
   .brand:hover .brand-mark{transform:translateY(-1px) scale(1.04);filter:drop-shadow(0 9px 24px rgba(212,175,55,.34))}
   .brand-txt{display:flex;flex-direction:column;line-height:1.1;min-width:0}
-  .brand-name{font-family:'Cormorant Garamond',serif;font-size:17.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap}
+  .brand-name{font-family:'Cormorant Garamond',serif;font-size:clamp(13px,3.6vw,17.5px);font-weight:500;letter-spacing:.16em;text-transform:uppercase;white-space:normal;overflow-wrap:anywhere;line-height:1.15;max-width:100%}
   .brand-role{font-size:8.5px;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);opacity:.9;margin-top:4px}
 .brand-logo{height:44px;width:auto;flex:0 0 auto;display:block;filter:drop-shadow(0 6px 16px rgba(212,175,55,.22));transition:transform .45s cubic-bezier(.2,.7,.3,1),filter .45s ease}
 .brand:hover .brand-logo{transform:translateY(-1px) scale(1.04);filter:drop-shadow(0 9px 24px rgba(212,175,55,.34))}
@@ -372,7 +373,7 @@
   /* ---------- FOOTER ---------- */
   footer{background:#060606;border-top:1px solid var(--line-soft);padding:56px 0 30px}
   .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:42px}
-  .foot-brand .brand-name{font-size:22px;letter-spacing:.18em}
+  .foot-brand .brand-name{font-size:clamp(16px,4.8vw,22px);letter-spacing:.12em;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
   .foot-brand p{font-size:13px;color:#7d786e;margin-top:16px;max-width:300px;line-height:1.8;font-weight:300}
   .foot-col h4{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:600}
   .foot-col a,.foot-col p{display:block;font-size:13.5px;color:#a8a39a;padding:5px 0;font-weight:300}
@@ -876,7 +877,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   "description": "Konya Selçuklu'da erkeklere özel saç tasarımı: saç kesimi, saç ve sakal kesimi, sakal kesimi, saç boyama, keratin bakım, perma ve röfle.",
   "telephone": "+90 546 610 02 97",
   "contactPoint": {"@type": "ContactPoint", "telephone": "+90 538 627 39 64", "contactType": "reservations", "areaServed": "TR", "availableLanguage": "Turkish"},
-  "url": "https://rasitbasarhairdesigner.netlify.app/",
+  "url": "https://randevumpro.com.tr/",
   "priceRange": "₺₺",
   "currenciesAccepted": "TRY",
   "address": {
@@ -1195,7 +1196,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
         </div>
         <h3 id="successTitle">Randevunuz onay bekliyor</h3>
-        <p <p id="successSub">Randevunuz alındı. Onay mesajı WhatsApp üzerinden bu numaraya gönderilecek.</p>
+        <p id="successSub">Randevunuz alındı. Onay mesajı WhatsApp üzerinden bu numaraya gönderilecek.</p>
         <div class="receipt" id="receipt"></div>
         <a class="btn btn-gold btn-block" id="waBtn" href="#" target="_blank" rel="noopener">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.8-.6a11 11 0 0 1-4.2-3.7c-.3-.5-.8-1.3-.8-2.4s.6-1.7.8-1.9c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2 0 .4-.1.5l-.4.4-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.1 1.5 1.8 1 .9 1.7 1.1 2 1.3.2.1.4.1.6-.1l.8-1c.2-.2.3-.2.5-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.3z"/></svg>
@@ -2006,7 +2007,7 @@ Uygun ise onayınızı bekliyorum.`;
   try {
     if (supaOn()){
       fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/notify_booking', {
-        method: 'POST', keepalive: true, headers: supaHeaders(), keepalive: true,
+        method: 'POST', keepalive: true, headers: supaHeaders(),
         body: JSON.stringify({
           p_slug: EFFECTIVE_SLUG,
           p_name: appt.name, p_phone: appt.phone,
@@ -2023,7 +2024,7 @@ Uygun ise onayınızı bekliyorum.`;
   try {
     if (supaOn()){
       fetch(SUPA.url.replace(/\/$/,'') + '/rest/v1/rpc/save_customer', {
-        method: 'POST', keepalive: true, headers: supaHeaders(), keepalive: true,
+        method: 'POST', keepalive: true, headers: supaHeaders(),
         body: JSON.stringify({ p_name: appt.name, p_phone: appt.phone, p_slug: EFFECTIVE_SLUG }),
         signal: AbortSignal.timeout(8000)
       }).catch(()=>{});
@@ -2253,7 +2254,7 @@ function updateBusinessJsonLd(b){
   let data = null;
   try { data = JSON.parse(el.textContent); } catch(e){ data = null; }
   if (!data || typeof data !== 'object') return;
-  const fullName = SALON.name + (SALON.role ? ' ' + SALON.role : '');
+  const fullName = SALON.name + (SALON.role && !new RegExp(SALON.role.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'i').test(SALON.name) ? ' ' + SALON.role : '');
   data['@type'] = data['@type'] || 'HairSalon';
   data.name = fullName;
   data.description = `${fullName} — ${SALON.address}. Online randevu alın.`;
@@ -2315,7 +2316,7 @@ function applyBusinessData(b){
     offDates: []
   }];
 
-  const fullName = name + (role ? ' ' + role : '');
+  const fullName = name + (role && !new RegExp(role.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'i').test(name) ? ' ' + role : '');
   const address = b.address || SALON.address;
   const phoneDisplay = SALON.phoneDisplay;
   const telHref = trTelHref(phoneDisplay) || SALON.phoneRaw;

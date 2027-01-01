@@ -1185,7 +1185,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
     <div class="f-hint" id="waInfo"></div>
     <div class="f-hint" style="margin-top:10px">
-      Şablon 3 değişkenli olmalı: {{1}} ad, {{2}} tarih, {{3}} saat.
+      Şablon 4 değişkenli olmalı: {{1}} ad, {{2}} tarih, {{3}} saat, {{4}} işletme adı.
       Meta → WhatsApp Manager → Message templates → yeni şablon (Utility).
     </div>
   </div>
@@ -1204,19 +1204,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         Randevudan <b>60 dk</b> önce otomatik SMS gönder
       </label>
     </div>
-    <div class="f">
-      <label for="smsProvider">Sağlayıcı</label>
-      <select id="smsProvider">
-        <option value="netgsm">Netgsm</option>
-        <option value="iletimerkezi">İletimerkezi</option>
-      </select>
-    </div>
-    <div id="smsNetgsm">
-      <div class="f"><label>Netgsm kullanıcı kodu</label><input id="smsUser" autocomplete="off"></div>
-      <div class="f"><label>Netgsm API şifresi</label><input id="smsPass" type="password" autocomplete="off"></div>
-      <div class="f"><label>Mesaj başlığı (msgheader)</label><input id="smsHeader" placeholder="Örn: RASITBASAR" autocomplete="off"></div>
-    </div>
-    <div id="smsIleti" class="hidden">
+    <input type="hidden" id="smsProvider" value="iletimerkezi">
+    <div id="smsIleti">
       <div class="f"><label>İletimerkezi API key</label><input id="smsImKey" autocomplete="off"></div>
       <div class="f"><label>İletimerkezi hash</label><input id="smsImHash" autocomplete="off"></div>
       <div class="f"><label>Gönderici adı</label><input id="smsSender" autocomplete="off"></div>
@@ -1861,6 +1850,32 @@ function notifyNew(list){
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx){ const ctx = new Ctx(); 
       [880, 1180].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + i*0.18);
+        g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + i*0.18 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i*0.18 + 0.16);
+        o.start(ctx.currentTime + i*0.18); o.stop(ctx.currentTime + i*0.18 + 0.18);
+      });
+      setTimeout(() => { try{ ctx.close(); }catch(e){} }, 700);
+    }
+  }catch(e){}
+}
+function notifyStatusChange(a, kind){
+  const body = `${a.name || ''} · ${a.date || ''} ${a.time || ''} · ${a.service || ''}`;
+  const title = kind === 'cancelled' ? '❌ Müşteri randevuyu iptal etti' : '✅ Müşteri randevuyu onayladı';
+  try{
+    if ('Notification' in window && Notification.permission === 'granted'){
+      new Notification(title, { body, tag: 'rb-status-' + (a.id || ''), renotify: true });
+    }
+  }catch(e){}
+  toast(title + ': ' + body, 6000);
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx){ const ctx = new Ctx();
+      const freqs = kind === 'cancelled' ? [660, 440] : [880, 1180];
+      freqs.forEach((f, i) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.connect(g); g.connect(ctx.destination);
         o.frequency.value = f; o.type = 'sine';
@@ -4095,12 +4110,7 @@ async function smsRpc(fn, payload){
   }
   return txt ? JSON.parse(txt) : null;
 }
-function smsProviderUI(){
-  const p = document.getElementById('smsProvider').value;
-  document.getElementById('smsNetgsm').classList.toggle('hidden', p !== 'netgsm');
-  document.getElementById('smsIleti').classList.toggle('hidden', p !== 'iletimerkezi');
-}
-document.getElementById('smsProvider').addEventListener('change', smsProviderUI);
+function smsProviderUI(){ /* yalnızca İletimerkezi (Netgsm kaldırıldı) */ }
 
 async function openSms(){
   document.getElementById('smsModal').classList.add('open');
@@ -4113,10 +4123,6 @@ async function openSms(){
     const s = await smsRpc('owner_sms_get', { p_key: supaOwnerKey() });
     if (s){
       document.getElementById('smsEnabled').checked = !!s.enabled;
-      document.getElementById('smsProvider').value = s.provider || 'netgsm';
-      document.getElementById('smsUser').value = s.username || '';
-      document.getElementById('smsPass').value = s.password || '';
-      document.getElementById('smsHeader').value = s.msgheader || '';
       document.getElementById('smsImKey').value = s.im_key || '';
       document.getElementById('smsImHash').value = s.im_hash || '';
       document.getElementById('smsSender').value = s.sender || '';
@@ -4132,10 +4138,10 @@ async function saveSms(){
   if (!supaReady()){ info.textContent = 'Önce bulut girişi yapın.'; return; }
   const p = {
     enabled: document.getElementById('smsEnabled').checked,
-    provider: document.getElementById('smsProvider').value,
-    username: document.getElementById('smsUser').value.trim(),
-    password: document.getElementById('smsPass').value,
-    msgheader: document.getElementById('smsHeader').value.trim(),
+    provider: 'iletimerkezi',
+    username: '',
+    password: '',
+    msgheader: '',
     im_key: document.getElementById('smsImKey').value.trim(),
     im_hash: document.getElementById('smsImHash').value.trim(),
     sender: document.getElementById('smsSender').value.trim(),
@@ -5082,10 +5088,19 @@ async function syncFromServer(silent){
   /* --- Supabase bağlıysa: bulut ana kaynak --- */
   if (supaReady()){
     try{
-      const prevIds = new Set((appointments || []).map(a => a.id));
+      const prevById = new Map((appointments || []).map(a => [a.id, a]));
       const remote = await cloudList();
-      const fresh = remote.filter(a => !prevIds.has(a.id) && (a.status || 'pending') === 'pending');
+      const fresh = remote.filter(a => !prevById.has(a.id) && (a.status || 'pending') === 'pending');
       const _degisti = JSON.stringify(remote) !== JSON.stringify(appointments);
+      /* müşteri WhatsApp butonundan iptal/onay yaptıysa bildir */
+      const statusChanges = [];
+      remote.forEach(a => {
+        const old = prevById.get(a.id);
+        if (!old) return;
+        const os = old.status || 'pending', ns = a.status || 'pending';
+        if (os !== 'cancelled' && ns === 'cancelled') statusChanges.push([a, 'cancelled']);
+        else if (os === 'pending' && ns === 'confirmed') statusChanges.push([a, 'confirmed']);
+      });
 
       appointments = remote.slice();
 
@@ -5094,7 +5109,8 @@ async function syncFromServer(silent){
       if (_degisti) render();
       paintServerState();
       if (fresh.length) notifyNew(fresh);
-      else if (!silent) toast(`${remote.length} randevu buluttan güncellendi`);
+      statusChanges.forEach(([a, k]) => notifyStatusChange(a, k));
+      if (!fresh.length && !statusChanges.length && !silent) toast(`${remote.length} randevu buluttan güncellendi`);
     }catch(err){
       paintServerState('err');
       if (!silent) toast('Bulut: ' + err.message);

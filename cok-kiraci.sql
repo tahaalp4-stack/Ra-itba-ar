@@ -138,7 +138,7 @@ select
   null,
   'RB-2026-6318',
   coalesce((select v from public.config where k = 'ntfy_topic'), 'rasitbasar-642518e4'),
-  coalesce((select v from public.config where k = 'panel_url'), 'https://rasitbasarhairdesigner.netlify.app/panel.html'),
+  coalesce((select v from public.config where k = 'panel_url'), 'https://randevumpro.netlify.app/panel.html'),
   coalesce(ws.token, ''),
   coalesce(ws.phone_number_id, ''),
   coalesce(ws.verified_name, ''),
@@ -681,7 +681,7 @@ begin
       'message', v_msg,
       'title', 'Yeni WhatsApp mesajı',
       'priority', 4,
-      'click', coalesce(v_url, 'https://rasitbasarhairdesigner.netlify.app/panel.html')
+      'click', coalesce(v_url, 'https://randevumpro.netlify.app/panel.html')
     ),
     headers := jsonb_build_object('Content-Type', 'application/json')
   );
@@ -1083,7 +1083,7 @@ begin
       'message', v_msg,
       'title', 'Yeni randevu talebi',
       'priority', 4,
-      'click', coalesce(v_url, 'https://rasitbasarhairdesigner.netlify.app/panel.html')
+      'click', coalesce(v_url, 'https://randevumpro.netlify.app/panel.html')
     ),
     headers := jsonb_build_object('Content-Type', 'application/json')
   );
